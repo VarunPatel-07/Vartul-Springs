@@ -1,0 +1,13 @@
+// Cloudflare Workers deploy config: serves the Hugo build in ./public as static assets.
+// Build first (hugo --gc --minify), then `npx wrangler deploy`.
+{
+  "name": "vartul-springs-hugo-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    // Unknown URLs get Hugo's 404.html with a real 404 status.
+    "not_found_handling": "404-page",
+    // /calculator and /calculator/ both serve calculator/index.html.
+    "html_handling": "auto-trailing-slash"
+  }
+}
