@@ -1,0 +1,35 @@
+{{- /* Helical extension spring, close wound, machine loops.
+  Na = Nb + G/E (Shigley eq. 10-39)    k = G d^4 / (8 D^3 Na)
+  Free length inside loops L0 = (2C - 1 + Nb) d
+  F = Fi + k x. Safe load from body shear stress with the Wahl factor.
+  Preferred initial tension stress (Shigley eq. 10-40, in MPa):
+    tau_i = 231 / e^(0.105 C) +/- 6.9 (4 - (C - 3)/6.5)
+  Loop (hook) stresses are not included here: we check them per order. */ -}}
+{{- $p := . -}}
+{{- $mat := partial "calc/material.html" $p.material -}}
+{{- $d := float $p.d }}{{ $od := float $p.od }}{{ $D := sub $od $d }}{{ $C := div $D $d -}}
+{{- $Nb := float $p.body_coils }}{{ $G := float $mat.G }}{{ $E := float $mat.E -}}
+{{- $Na := add $Nb (div $G $E) -}}
+{{- $L0 := mul (add (sub (mul 2.0 $C) 1.0) $Nb) $d -}}
+{{- $Fi := float $p.initial_tension -}}
+{{- $s := partial "calc/sut.html" (dict "mat" $mat "d" $d) -}}
+{{- $tauA := mul $s.sut (float $mat.torsion_static) -}}
+{{- $Kw := add (div (sub (mul 4.0 $C) 1.0) (sub (mul 4.0 $C) 4.0)) (div 0.615 $C) -}}
+{{- $k := div (mul $G (math.Pow $d 4.0)) (mul 8.0 (math.Pow $D 3.0) $Na) -}}
+{{- $tauPerN := div (mul 8.0 $D $Kw) (mul math.Pi (math.Pow $d 3.0)) -}}
+{{- $F := div $tauA $tauPerN -}}
+{{- $x := div (sub $F $Fi) $k -}}
+{{- $taui := div (mul 8.0 $Fi $D) (mul math.Pi (math.Pow $d 3.0)) -}}
+{{- $tauiMid := div 231.0 (math.Pow 2.718281828459045 (mul 0.105 $C)) -}}
+{{- $tauiBand := mul 6.895 (sub 4.0 (div (sub $C 3.0) 6.5)) -}}
+{{- return dict
+  "material_name" $mat.name "mat" $mat
+  "d" $d "od" $od "D" $D "id_" (sub $D $d) "C" $C "Nb" $Nb "Na" $Na "L0" $L0 "G" $G "E" $E
+  "Fi" $Fi "sut" $s.sut "A" $s.A "m" $s.m "frac" (float $mat.torsion_static) "tau_allow" $tauA
+  "Kw" $Kw "k" $k "tau_per_N" $tauPerN
+  "load" $F "x_safe" $x "L_safe" (add $L0 $x)
+  "tau_i" $taui "tau_i_low" (sub $tauiMid $tauiBand) "tau_i_high" (add $tauiMid $tauiBand)
+  "movement" $x "movement_unit" "mm" "rate_text" (printf "%s N/mm" (lang.FormatNumber 2 $k))
+  "width" $od "height" (add $L0 (mul 2.0 $d))
+  "size" (printf "%g × %g × %s mm" $d $od (lang.FormatNumber 1 $L0)) "size_key" "d × OD × length inside loops"
+-}}

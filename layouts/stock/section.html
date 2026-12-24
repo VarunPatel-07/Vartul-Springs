@@ -1,0 +1,61 @@
+{{ define "main" }}
+{{- $all := partialCached "calc/all.html" "all" -}}
+<div class="wrap page-head">
+  <h1>Stock springs</h1>
+  <p class="lede">{{ len $all }} parts, every one drawn from its own dimensions at true relative scale. Each is painted by its safe working load.</p>
+</div>
+
+<form class="wrap" data-filters hidden aria-label="Filter stock springs" onsubmit="return false">
+  <div class="filters">
+    <fieldset>
+      <legend>Family</legend>
+      <div class="filters__opts">
+      {{- range hugo.Data.families }}
+        <label class="check"><input type="checkbox" name="family" value="{{ .id }}"><span>{{ .short }}</span></label>
+      {{- end }}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Colour and load band</legend>
+      <div class="filters__opts">
+      {{- range hugo.Data.load_bands }}
+        <label class="check band-{{ .id }}"><input type="checkbox" name="band" value="{{ .id }}"><span class="swatch">{{ .name }}</span></label>
+      {{- end }}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Safe load</legend>
+      <div class="filters__load">
+        <label><span class="hint" style="margin:0 0 4px">At least</span><span class="unit-input"><input type="number" name="min" min="0" step="10" inputmode="numeric" style="width:6.5rem"><span>N</span></span></label>
+        <label><span class="hint" style="margin:0 0 4px">At most</span><span class="unit-input"><input type="number" name="max" min="0" step="10" inputmode="numeric" style="width:6.5rem"><span>N</span></span></label>
+      </div>
+    </fieldset>
+    <p class="filters__count" aria-live="polite" data-count>{{ len $all }} parts</p>
+  </div>
+</form>
+
+<section class="wrap section--tight shelf" aria-labelledby="shelf-h">
+  <h2 id="shelf-h" class="visually-hidden">The shelf</h2>
+  <div class="shelf__row">
+  {{- range $all }}
+    <a class="shelf__item" href="{{ partial "part-link.html" .id }}" data-family="{{ .family }}" data-band="{{ .band.id }}" data-load="{{ printf "%.1f" .load }}"
+       aria-label="{{ .id }}, {{ .family }} spring, {{ .size }}, safe load {{ lang.FormatNumber 0 .load }} N, {{ lower .band.name }}">
+      <span class="shelf__plank">{{ partial "draw/part.html" (dict "c" . "px" 1.6) }}</span>
+      <span class="shelf__label">{{ .id }}</span>
+    </a>
+  {{- end }}
+  </div>
+  <p class="shelf__scale"><i aria-hidden="true"></i> 50 mm at this scale</p>
+</section>
+
+<section class="wrap section--tight" aria-labelledby="table-h">
+  <h2 id="table-h">The same parts, in numbers</h2>
+  <p style="margin-block: 12px 24px">Safe load is the smaller of the stress limit and the travel limit, as each family page explains. Torsion springs show the force at the stated distance from the coil centre.</p>
+  {{ partial "parts-table.html" (dict "parts" $all "caption" "All stock springs") }}
+</section>
+{{ end }}
+
+{{ define "scripts" }}
+{{- $js := resources.Get "js/stock.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

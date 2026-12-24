@@ -1,0 +1,38 @@
+# Extension springs, close wound, full machine loop at each end.
+# body_coils: coils in the body. initial_tension: N, the force needed before the coils part.
+# Free length inside the loops = (2C - 1 + body_coils) x d, with C = D / d.
+- id: VS-E-0108
+  material: music
+  d: 1.0
+  od: 8
+  body_coils: 20
+  initial_tension: 6
+
+- id: VS-E-0215
+  material: music
+  d: 2.0
+  od: 15
+  body_coils: 18
+  initial_tension: 33
+
+- id: VS-E-0324
+  material: hard-drawn
+  d: 3.2
+  od: 24
+  body_coils: 16
+  initial_tension: 70
+  note: Hard-drawn wire keeps the price down where the spring sees few cycles.
+
+- id: VS-E-0430
+  material: oil-tempered
+  d: 4.5
+  od: 30
+  body_coils: 14
+  initial_tension: 170
+
+- id: VS-E-0532
+  material: chrome-vanadium
+  d: 5.5
+  od: 34
+  body_coils: 14
+  initial_tension: 320

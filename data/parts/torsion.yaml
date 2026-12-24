@@ -1,0 +1,49 @@
+# Torsion springs, close wound, straight tangential legs.
+# body_coils: coils in the body. leg_1, leg_2: leg lengths from the coil centre, mm.
+# load_radius: where the force acts on the moving leg, from the coil centre, mm.
+# The load band uses the force at load_radius.
+- id: VS-T-0110
+  material: music
+  d: 1.0
+  od: 10
+  body_coils: 6
+  leg_1: 20
+  leg_2: 20
+  load_radius: 20
+
+- id: VS-T-0216
+  material: music
+  d: 2.0
+  od: 16
+  body_coils: 5.5
+  leg_1: 35
+  leg_2: 35
+  load_radius: 30
+
+- id: VS-T-0424
+  material: oil-tempered
+  d: 4.0
+  od: 26
+  body_coils: 4.5
+  leg_1: 60
+  leg_2: 60
+  load_radius: 50
+
+- id: VS-T-0636
+  material: chrome-vanadium
+  d: 6.0
+  od: 38
+  body_coils: 4.5
+  leg_1: 90
+  leg_2: 90
+  load_radius: 40
+
+- id: VS-T-0845
+  material: chrome-silicon
+  d: 8.0
+  od: 48
+  body_coils: 4.5
+  leg_1: 110
+  leg_2: 110
+  load_radius: 40
+  note: Heavy enough for a machine guard or hopper door.

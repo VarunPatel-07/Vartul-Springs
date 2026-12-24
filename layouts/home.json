@@ -1,0 +1,11 @@
+{{- /* Machine-readable list of every stock part with inputs and calculated values.
+  Used by tools/check-calcs.mjs to compare the build against an independent hand calculation. */ -}}
+{{- $out := slice -}}
+{{- range partialCached "calc/all.html" "all" -}}
+  {{- $o := dict -}}
+  {{- range $k, $v := . -}}
+    {{- if not (in (slice "mat" "band") $k) }}{{ $o = merge $o (dict $k $v) }}{{ end -}}
+  {{- end -}}
+  {{- $out = $out | append (merge $o (dict "band" .band.id)) -}}
+{{- end -}}
+{{- dict "parts" $out | jsonify (dict "indent" "  ") -}}

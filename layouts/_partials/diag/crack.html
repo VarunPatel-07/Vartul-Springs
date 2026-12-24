@@ -1,0 +1,12 @@
+{{- /* A broken wire: a gap with jagged edges. Context: dict "x" "y" "len" "rot" (degrees), all mm. */ -}}
+{{- $x := float .x }}{{ $y := float .y }}{{ $l := float .len }}{{ $s := div $l 7.0 }}{{ $w := mul $s 0.9 -}}
+{{- $zig := "" -}}
+{{- range $i := seq 0 7 -}}
+  {{- $px := cond (eq (mod $i 2) 0) (sub $x (div $w 2.0)) (add $x (div $w 2.0)) -}}
+  {{- $zig = printf "%s%s%.2f %.2f " $zig (cond (eq $i 0) "M" "L") $px (add (sub $y (div $l 2.0)) (mul (float $i) $s)) -}}
+{{- end -}}
+<g transform="rotate({{ .rot | default 0 }} {{ printf "%.2f %.2f" $x $y }})">
+  <path d="{{ $zig }}" stroke="#fff" stroke-width="{{ printf "%.2f" (mul $s 1.6) }}" fill="none" stroke-linejoin="miter"/>
+  <path d="{{ $zig }}" transform="translate({{ printf "%.2f" (mul $s -0.8) }} 0)" class="crack" style="stroke-width:{{ printf "%.2f" (mul $s 0.28) }}"/>
+  <path d="{{ $zig }}" transform="translate({{ printf "%.2f" (mul $s 0.8) }} 0)" class="crack" style="stroke-width:{{ printf "%.2f" (mul $s 0.28) }}"/>
+</g>

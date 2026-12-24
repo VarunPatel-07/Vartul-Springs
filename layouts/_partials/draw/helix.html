@@ -1,0 +1,45 @@
+{{- /* Side view of a helical coil, as SVG path data in mm.
+  Context dict:
+    d      wire diameter          R     mean coil radius
+    turns  number of turns        p     pitch of the active turns
+    ends   1 = one closed end turn (pitch d) at each end, 0 = none
+    y0     height of the wire centre at the start
+    cx     x of the coil axis in the SVG    H   SVG height (y is flipped: up is up)
+  Returns dict "back" (one path) and "fronts" (a slice, one path per front strand,
+  so each strand can be outlined on its own). */ -}}
+{{- $d := float .d }}{{ $R := float .R }}{{ $T := float .turns }}{{ $p := float .p -}}
+{{- $ends := int (.ends | default 0) }}{{ $y0 := float .y0 }}{{ $cx := float .cx }}{{ $H := float .H -}}
+{{- $bow := float (.bow | default 0) -}}
+{{- $top := cond (eq $ends 1) (add $y0 (mul 2.0 $d) (mul $p (sub $T 2.0))) (add $y0 (mul $p $T)) -}}
+{{- $S := 36 -}}
+{{- $n := int (math.Ceil (mul $T $S)) -}}
+{{- $back := "" }}{{ $front := "" }}{{ $fronts := slice }}{{ $prev := -1 -}}
+{{- range $i := seq 0 $n -}}
+  {{- $t := math.Min (div (float $i) $S) $T -}}
+  {{- $y := 0.0 -}}
+  {{- if eq $ends 1 -}}
+    {{- if lt $t 1.0 }}{{ $y = add $y0 (mul $d $t) -}}
+    {{- else if le $t (sub $T 1.0) }}{{ $y = add $y0 $d (mul $p (sub $t 1.0)) -}}
+    {{- else }}{{ $y = add $y0 $d (mul $p (sub $T 2.0)) (mul $d (sub $t (sub $T 1.0))) }}{{ end -}}
+  {{- else }}{{ $y = add $y0 (mul $p $t) }}{{ end -}}
+  {{- $a := mul 2.0 math.Pi $t -}}
+  {{- $x := add $cx (mul $R (math.Sin $a)) (mul $bow (math.Sin (div (mul math.Pi (sub $y $y0)) (sub $top $y0)))) -}}
+  {{- $ys := sub $H $y -}}
+  {{- $pt := printf "%.2f %.2f" $x $ys -}}
+  {{- $isFront := cond (gt (math.Cos $a) 0.0) 1 0 -}}
+  {{- if eq $prev -1 -}}
+    {{- if eq $isFront 1 }}{{ $front = printf "M%s" $pt }}{{ else }}{{ $back = printf "M%s" $pt }}{{ end -}}
+  {{- else if eq $isFront $prev -}}
+    {{- if eq $isFront 1 }}{{ $front = printf "%s L%s" $front $pt }}{{ else }}{{ $back = printf "%s L%s" $back $pt }}{{ end -}}
+  {{- else -}}
+    {{- if eq $isFront 1 -}}
+      {{- $back = printf "%s L%s" $back $pt }}{{ $front = printf "M%s" $pt -}}
+    {{- else -}}
+      {{- $front = printf "%s L%s" $front $pt }}{{ $fronts = $fronts | append $front }}{{ $front = "" -}}
+      {{- $back = printf "%s M%s" $back $pt -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $prev = $isFront -}}
+{{- end -}}
+{{- if $front }}{{ $fronts = $fronts | append $front }}{{ end -}}
+{{- return dict "back" $back "fronts" $fronts -}}

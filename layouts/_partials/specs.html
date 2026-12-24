@@ -1,0 +1,61 @@
+{{- /* Specification table for one part: what you would measure, then what we calculated.
+  Context: calculated part. */ -}}
+{{- $c := . }}{{ $f := $c.family -}}
+<table class="data data--specs">
+  <caption class="visually-hidden">Dimensions and calculated values for {{ $c.id }}</caption>
+  <tbody>
+  {{- if eq $f "disc" }}
+    <tr><th scope="row">Outside diameter De</th><td>{{ $c.De }} mm</td></tr>
+    <tr><th scope="row">Inside diameter Di</th><td>{{ $c.Di }} mm</td></tr>
+    <tr><th scope="row">Thickness t</th><td>{{ $c.t }} mm</td></tr>
+    <tr><th scope="row">Cone height h0</th><td>{{ $c.h0 }} mm</td></tr>
+    <tr><th scope="row">Free height l0</th><td>{{ lang.FormatNumber 2 $c.l0 }} mm</td></tr>
+    <tr><th scope="row">DIN 2093 series</th><td>{{ $c.series }}</td></tr>
+    <tr><th scope="row">Material</th><td>{{ $c.material_name }}</td></tr>
+  {{- else }}
+    <tr><th scope="row">Wire diameter d</th><td>{{ $c.d }} mm</td></tr>
+    <tr><th scope="row">Outside diameter</th><td>{{ $c.od }} mm</td></tr>
+    <tr><th scope="row">Inside diameter</th><td>{{ lang.FormatNumber 1 $c.id_ }} mm</td></tr>
+    {{- if eq $f "compression" }}
+    <tr><th scope="row">Free length</th><td>{{ $c.L0 }} mm</td></tr>
+    <tr><th scope="row">Total coils, ends closed and ground</th><td>{{ $c.Nt }}</td></tr>
+    <tr><th scope="row">Solid length</th><td>{{ lang.FormatNumber 1 $c.Ls }} mm</td></tr>
+    {{- else if eq $f "extension" }}
+    <tr><th scope="row">Body coils</th><td>{{ $c.Nb }}</td></tr>
+    <tr><th scope="row">Length inside loops</th><td>{{ lang.FormatNumber 1 $c.L0 }} mm</td></tr>
+    <tr><th scope="row">Initial tension</th><td>{{ $c.Fi }} N</td></tr>
+    {{- else }}
+    <tr><th scope="row">Body coils</th><td>{{ $c.Nb }}</td></tr>
+    <tr><th scope="row">Legs from coil centre</th><td>{{ $c.l1 }} and {{ $c.l2 }} mm</td></tr>
+    <tr><th scope="row">Load applied at</th><td>{{ $c.r }} mm</td></tr>
+    {{- end }}
+    <tr><th scope="row">Material</th><td>{{ $c.material_name }}</td></tr>
+  {{- end }}
+  </tbody>
+  <tbody>
+    <tr><th scope="row" colspan="2" style="padding-top:24px;font-weight:700;border-bottom:var(--rule) solid var(--ink)">Calculated</th></tr>
+  {{- if eq $f "compression" }}
+    <tr><th scope="row">Rate</th><td>{{ $c.rate_text }}</td></tr>
+    <tr><th scope="row">Safe working load</th><td>{{ lang.FormatNumber 0 $c.load }} N</td></tr>
+    <tr><th scope="row">Travel at safe load</th><td>{{ lang.FormatNumber 1 $c.x_safe }} mm</td></tr>
+    <tr><th scope="row">Length at safe load</th><td>{{ lang.FormatNumber 1 $c.L_safe }} mm</td></tr>
+    <tr><th scope="row">Can it go solid safely?</th><td>{{ if $c.solid_safe }}Yes{{ else }}No, it would take a set{{ end }}</td></tr>
+    <tr><th scope="row">Buckling, flat plates</th><td>{{ if $c.stable_always }}Stable{{ else if $c.buckles }}Needs guiding{{ else }}Stable in working range{{ end }}</td></tr>
+  {{- else if eq $f "extension" }}
+    <tr><th scope="row">Rate</th><td>{{ $c.rate_text }}</td></tr>
+    <tr><th scope="row">Safe working load</th><td>{{ lang.FormatNumber 0 $c.load }} N</td></tr>
+    <tr><th scope="row">Extension at safe load</th><td>{{ lang.FormatNumber 1 $c.x_safe }} mm</td></tr>
+    <tr><th scope="row">Length at safe load</th><td>{{ lang.FormatNumber 1 $c.L_safe }} mm</td></tr>
+  {{- else if eq $f "torsion" }}
+    <tr><th scope="row">Rate</th><td>{{ $c.rate_text }}</td></tr>
+    <tr><th scope="row">Safe torque</th><td>{{ lang.FormatNumber 2 (div $c.M_safe 1000.0) }} N·m</td></tr>
+    <tr><th scope="row">Angle at safe torque</th><td>{{ lang.FormatNumber 0 $c.theta_safe }}°</td></tr>
+    <tr><th scope="row">Force at {{ $c.r }} mm</th><td>{{ lang.FormatNumber 0 $c.load }} N</td></tr>
+    <tr><th scope="row">Largest arbor</th><td>{{ lang.FormatNumber 1 $c.arbor_max }} mm</td></tr>
+  {{- else }}
+    <tr><th scope="row">Load at 75% of h0</th><td>{{ lang.FormatNumber 0 $c.load }} N</td></tr>
+    <tr><th scope="row">Deflection at that load</th><td>{{ lang.FormatNumber 3 $c.s_safe }} mm</td></tr>
+    <tr><th scope="row">Load when flat</th><td>{{ lang.FormatNumber 0 $c.F_flat }} N</td></tr>
+  {{- end }}
+  </tbody>
+</table>

@@ -1,0 +1,29 @@
+# The four spring families. rig_part: the stock part used for the working rig.
+- id: compression
+  name: Compression springs
+  short: Compression
+  url: /compression-springs/
+  rig_part: VS-C-0428
+  movement: travel
+  one_line: Pushed shorter. Force rises in a straight line until the coils touch.
+- id: extension
+  name: Extension springs
+  short: Extension
+  url: /extension-springs/
+  rig_part: VS-E-0324
+  movement: extension
+  one_line: Pulled longer. Nothing moves until the pull beats the tension wound in.
+- id: torsion
+  name: Torsion springs
+  short: Torsion
+  url: /torsion-springs/
+  rig_part: VS-T-0424
+  movement: angle
+  one_line: Twisted. Torque rises with the angle the leg is turned through.
+- id: disc
+  name: Disc springs
+  short: Disc
+  url: /disc-springs/
+  rig_part: VS-D-0040C
+  movement: deflection
+  one_line: A shallow cone pressed flat. Huge force in very little travel, and the curve flattens.

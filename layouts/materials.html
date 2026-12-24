@@ -1,0 +1,75 @@
+{{ define "main" }}
+{{- $d0 := 2.0 }}{{ $scale := 2400.0 -}}
+<div class="wrap page-head">
+  <h1>Spring wire materials</h1>
+  <p class="lede">Thin wire is stronger than thick wire of the same steel, because drawing it down works the surface harder. So "which is strongest" depends on the size. Choose a wire diameter to compare.</p>
+</div>
+
+<section class="wrap section--tight rule-top" data-materials aria-labelledby="mat-h">
+  <h2 id="mat-h" class="visually-hidden">Strength at a chosen wire diameter</h2>
+  <div class="mat-pick">
+    <label class="range-label" for="mat-d"><span>Wire diameter</span><output for="mat-d" class="num mat-pick__value" data-out="d">{{ $d0 }} mm</output></label>
+    <input id="mat-d" type="range" min="0.3" max="12" step="0.1" value="{{ $d0 }}" aria-valuetext="{{ $d0 }} millimetres">
+  </div>
+
+  <ul class="mat-bars" aria-label="Minimum tensile strength at the chosen diameter">
+  {{- range hugo.Data.materials }}
+    {{- $s := partial "calc/sut.html" (dict "mat" . "d" $d0) -}}
+    {{- $lo := (index .strength 0).from }}{{ $hi := (index .strength (sub (len .strength) 1)).to }}
+    <li class="mat-bar{{ if not $s.in_range }} is-out{{ end }}" data-id="{{ .id }}">
+      <div class="mat-bar__name"><strong>{{ .name }}</strong><span class="small muted">{{ .standard }}</span></div>
+      <div class="mat-bar__track" aria-hidden="true"><i style="width:{{ printf "%.1f" (mul (div $s.sut $scale) 100) }}%"></i><b style="left:{{ printf "%.1f" (mul (div (mul $s.sut .torsion_static) $scale) 100) }}%"></b></div>
+      <div class="mat-bar__val"><span class="num" data-v="sut">{{ lang.FormatNumber 0 $s.sut }}</span> MPa<span class="small" data-v="note">{{ if not $s.in_range }}Not drawn in this size ({{ $lo }} to {{ $hi }} mm){{ else }}{{ lang.FormatNumber 0 (mul $s.sut .torsion_static) }} MPa allowed in a compression spring{{ end }}</span></div>
+    </li>
+  {{- end }}
+  </ul>
+  <p class="small mat-key"><span class="mat-key__bar" aria-hidden="true"></span> Minimum tensile strength, Sut. <span class="mat-key__tick" aria-hidden="true"></span> Stress allowed in a compression spring under static load. Scale 0 to {{ lang.FormatNumber 0 $scale }} MPa.</p>
+</section>
+
+<section class="wrap section--tight rule-top" aria-labelledby="tab-h">
+  <h2 id="tab-h">The numbers</h2>
+  <p style="margin-block:12px 24px">Strength at <span data-out="d2">{{ $d0 }} mm</span>. Strength constants A and m, moduli and allowable fractions from Budynas and Nisbett, <cite>Shigley's Mechanical Engineering Design</cite>, 10th edition, tables 10-4 to 10-6. Moduli are for 1.6 to 3 mm wire. Temperatures are typical upper limits for keeping load loss small.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Material data">
+  <table class="data">
+    <caption class="visually-hidden">Spring wire materials compared</caption>
+    <thead><tr>
+      <th scope="col">Material</th><th scope="col" class="n">Sut</th><th scope="col" class="n">Allowed, compression and extension</th><th scope="col" class="n">Allowed, torsion</th>
+      <th scope="col" class="n">G</th><th scope="col" class="n">E</th><th scope="col" class="n">Sizes</th><th scope="col" class="n">Up to</th><th scope="col">Use</th>
+    </tr></thead>
+    <tbody>
+    {{- range hugo.Data.materials }}
+      {{- $s := partial "calc/sut.html" (dict "mat" . "d" $d0) -}}
+      <tr data-id="{{ .id }}"{{ if not $s.in_range }} class="is-dim"{{ end }}>
+        <th scope="row">{{ .name }}</th>
+        <td class="n"><span data-v="sut">{{ lang.FormatNumber 0 $s.sut }}</span> MPa</td>
+        <td class="n"><span data-v="tor">{{ lang.FormatNumber 0 (mul $s.sut .torsion_static) }}</span> MPa <span class="small muted">({{ mul .torsion_static 100 }}%)</span></td>
+        <td class="n"><span data-v="ben">{{ lang.FormatNumber 0 (mul $s.sut .bending_static) }}</span> MPa <span class="small muted">({{ mul .bending_static 100 }}%)</span></td>
+        <td class="n">{{ lang.FormatNumber 1 (div .G 1000.0) }} GPa</td>
+        <td class="n">{{ lang.FormatNumber 1 (div .E 1000.0) }} GPa</td>
+        <td class="n">{{ (index .strength 0).from }} to {{ (index .strength (sub (len .strength) 1)).to }} mm</td>
+        <td class="n">{{ .max_temp_c }} °C</td>
+        <td class="small">{{ .use }}</td>
+      </tr>
+    {{- end }}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="wrap section--tight rule-top" aria-labelledby="why-h">
+  <div class="split">
+    <h2 id="why-h">Reading the comparison</h2>
+    <div class="prose">
+      <p><strong>Strength is not stiffness.</strong> Every steel here has about the same shear modulus, so the same spring wound in any of them has almost the same rate. A stronger wire lets the spring work harder before it takes a set. Stainless and bronze are the exceptions: their lower modulus makes the same spring softer.</p>
+      <p><strong>The allowable stress is a fraction.</strong> We work compression and extension springs to 35 to 50% of Sut in static use, and torsion springs to 61 to 87%, because bending is less harsh on the wire than twisting. Cycling loads lower these limits; we size for fatigue when you tell us the number of cycles.</p>
+      <p><strong>Formula:</strong> <span class="mono">Sut = A / d^m</span>. A fit to test data across each wire's size range. Outside that range the bar is greyed out: the wire is not drawn in that size.</p>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="materials-data">{{ hugo.Data.materials | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "scripts" }}
+{{- $js := resources.Get "js/materials.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

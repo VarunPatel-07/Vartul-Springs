@@ -1,0 +1,10 @@
+{{- /* Minimum tensile strength of wire, MPa. Sut = A / d^m.
+  Context: dict "mat" (a materials.yaml entry) "d" (wire diameter, mm).
+  Picks the last strength range whose "from" is at or below d. */ -}}
+{{- $d := float .d -}}
+{{- $r := index .mat.strength 0 -}}
+{{- range .mat.strength -}}
+  {{- if ge $d (float .from) }}{{ $r = . }}{{ end -}}
+{{- end -}}
+{{- $sut := div (float $r.A) (math.Pow $d (float $r.m)) -}}
+{{- return (dict "sut" $sut "A" (float $r.A) "m" (float $r.m) "in_range" (and (ge $d (float $r.from)) (le $d (float $r.to)))) -}}

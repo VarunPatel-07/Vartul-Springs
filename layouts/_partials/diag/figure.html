@@ -1,0 +1,107 @@
+{{- /* Drawings for the failure guide, built from stock parts. Context: dict "case" "all". px is 4 throughout. */ -}}
+{{- $all := .all }}{{ $px := 4.0 }}{{ $o := div 1.1 $px }}{{ $pad := add (mul 2.0 $o) 0.5 -}}
+{{- $get := dict -}}
+{{- range $all }}{{ $get = merge $get (dict .id .) }}{{ end -}}
+{{- $fs := 3.6 -}}
+{{- $case := .case -}}
+
+{{- if eq $case "set" -}}
+  {{- $c := index $get "VS-C-0322" }}{{ $w := add $c.od (mul 2.0 $pad) }}{{ $lost := 6.0 -}}
+  <svg viewBox="0 0 {{ add (mul 2.0 $w) 30 }} {{ add $c.L0 16 }}" role="img" aria-label="A new spring beside the same spring after it took a set: {{ $lost }} mm shorter.">
+    {{ partial "draw/part.html" (dict "c" $c "px" $px "class" "steel" "nest" (dict "x" 0 "y" 14)) }}
+    {{ partial "draw/part.html" (dict "c" $c "px" $px "state" $lost "class" "steel" "nest" (dict "x" (add $w 6) "y" (add 14 $lost))) }}
+    <path class="anno-line" d="M0 14 H{{ add (mul 2.0 $w) 10 }}" stroke-dasharray="1.5 1" style="stroke-width:.35"/>
+    <path class="anno-line" d="M{{ add (mul 2.0 $w) 10 }} 14 V{{ add 14 $lost }} M{{ add (mul 2.0 $w) 8 }} {{ add 14 $lost }} H{{ add (mul 2.0 $w) 12 }}" style="stroke-width:.35"/>
+    <text class="anno" x="{{ add (mul 2.0 $w) 13 }}" y="{{ add 15 (div $lost 2.0) }}" style="font-size:{{ $fs }}px">{{ $lost }} mm</text>
+    <text class="anno" x="0" y="{{ sub 14 3 }}" style="font-size:{{ $fs }}px">New</text>
+    <text class="anno" x="{{ add $w 6 }}" y="{{ sub 14 3 }}" style="font-size:{{ $fs }}px">After use</text>
+  </svg>
+
+{{- else if eq $case "buckle" -}}
+  {{- $c := index $get "VS-C-0425" }}{{ $x := 50.0 }}{{ $bow := 11.0 -}}
+  {{- $w := add $c.od (mul 2.0 $pad) (mul 2.0 $bow) }}{{ $L := sub $c.L0 $x -}}
+  <svg viewBox="-12 0 {{ add $w 24 }} {{ add $L 8 }}" role="img" aria-label="A long slender spring bowed sideways between two flat plates.">
+    <rect x="-12" y="0" width="{{ add $w 24 }}" height="4" class="plate"/>
+    <rect x="-12" y="{{ add $L 4 }}" width="{{ add $w 24 }}" height="4" class="plate"/>
+    {{ partial "draw/part.html" (dict "c" $c "px" $px "state" $x "bow" $bow "class" "steel" "nest" (dict "x" 0 "y" 4)) }}
+  </svg>
+
+{{- else if eq $case "fatigue" -}}
+  {{- $c := index $get "VS-C-0428" }}{{ $w := add $c.od (mul 2.0 $pad) -}}
+  {{- $yb := sub $c.L0 (add (div $c.d 2.0) $c.d) -}}
+  <svg viewBox="-4 -2 {{ add $w 30 }} {{ add $c.L0 4 }}" role="img" aria-label="A spring broken through the first active coil, next to the end coil.">
+    {{ partial "draw/part.html" (dict "c" $c "px" $px "class" "steel" "nest" (dict "x" 0 "y" 0)) }}
+    {{ partial "diag/crack.html" (dict "x" (div $w 2.0) "y" $yb "len" (mul $c.d 1.7) "rot" 12) }}
+    <path class="anno-line" d="M{{ add (div $w 2.0) 3 }} {{ $yb }} L{{ add $w 4 }} {{ sub $yb 8 }}" style="stroke-width:.35"/>
+    <text class="anno" x="{{ add $w 5 }}" y="{{ sub $yb 8.5 }}" style="font-size:{{ $fs }}px">First active coil</text>
+  </svg>
+
+{{- else if eq $case "loop" -}}
+  {{- $c := index $get "VS-E-0324" }}{{ $w := add $c.od (mul 2.0 $pad) }}{{ $rl := div (sub $c.D $c.d) 2.0 -}}
+  {{- $cx := div $w 2.0 }}{{ $cy := div $c.D 2.0 }}{{ $a := 2.2 -}}
+  {{- $bx := add $cx (mul $rl (math.Cos $a)) }}{{ $by := add $cy (mul $rl (math.Sin $a)) -}}
+  <svg viewBox="-4 -2 {{ add $w 30 }} {{ add $c.height 4 }}" role="img" aria-label="An extension spring with its loop cracked where it bends away from the body.">
+    {{ partial "draw/part.html" (dict "c" $c "px" $px "class" "steel" "nest" (dict "x" 0 "y" 0)) }}
+    {{ partial "diag/crack.html" (dict "x" $bx "y" $by "len" (mul $c.d 1.8) "rot" (sub (math.ToDegrees $a) 90)) }}
+    <path class="anno-line" d="M{{ add $bx 3 }} {{ $by }} L{{ add $w 4 }} {{ add $by 4 }}" style="stroke-width:.35"/>
+    <text class="anno" x="{{ add $w 5 }}" y="{{ add $by 5.2 }}" style="font-size:{{ $fs }}px">Loop bend</text>
+  </svg>
+
+{{- else if eq $case "solid" -}}
+  {{- $c := index $get "VS-C-0216" }}{{ $w := add $c.od (mul 2.0 $pad) }}{{ $x := $c.x_solid -}}
+  {{- $L := $c.Ls }}{{ $p := div (sub $L (mul 3.0 $c.d)) $c.Na -}}
+  <svg viewBox="-6 -8 {{ add $w 12 }} {{ add $L 16 }}" role="img" aria-label="A spring pressed solid, with polished flats where the coils hit each other.">
+    <rect x="-6" y="-8" width="{{ add $w 12 }}" height="8" class="plate"/>
+    {{ partial "draw/part.html" (dict "c" $c "px" $px "state" $x "class" "steel" "nest" (dict "x" 0 "y" 0)) }}
+    {{- range $k := seq 1 (int (sub $c.Nt 1.0)) }}
+      {{- $y := sub $L (add (div $c.d 2.0) $c.d (mul $p (sub (float $k) 1.0))) }}
+    <path d="M{{ sub (div $w 2.0) 1.6 }} {{ printf "%.2f" (sub $y (mul $c.d 0.36)) }} h3.2" stroke="#fff" stroke-width=".5" stroke-linecap="round"/>
+    {{- end }}
+    <rect x="-6" y="{{ $L }}" width="{{ add $w 12 }}" height="8" class="plate"/>
+  </svg>
+
+{{- else if eq $case "arbor" -}}
+  {{- $c := index $get "VS-T-0424" }}{{ $turns := 0.75 -}}
+  {{- $Dw := div (mul $c.D $c.Nb) (add $c.Nb $turns) }}{{ $shaft := 16.0 -}}
+  {{- $r0 := div $c.D 2.0 }}{{ $r1 := div $Dw 2.0 }}{{ $sw := $c.d -}}
+  <svg viewBox="0 0 76 40" role="img" aria-label="End view of a torsion spring on a {{ $shaft }} mm shaft: free, the coil clears it; wound {{ mul $turns 360 }} degrees, the coil closes onto it.">
+    {{- range $i, $r := slice $r0 $r1 }}
+    {{- $cx := add 18 (mul (float $i) 40) }}
+    <circle cx="{{ $cx }}" cy="20" r="{{ div $shaft 2.0 }}" class="arbor" style="stroke-width:.35"/>
+    <circle cx="{{ $cx }}" cy="20" r="{{ $r }}" fill="none" stroke="#1B2026" stroke-width="{{ add $sw 0.6 }}"/>
+    <circle cx="{{ $cx }}" cy="20" r="{{ $r }}" fill="none" stroke="#C9D1D8" stroke-width="{{ $sw }}" {{ if eq $i 1 }}stroke-opacity=".85"{{ end }}/>
+    <circle cx="{{ $cx }}" cy="20" r="{{ div $shaft 2.0 }}" fill="none" stroke="#1B2026" stroke-width=".35" stroke-dasharray="1 .8"/>
+    <text class="anno" x="{{ $cx }}" y="38.5" text-anchor="middle" style="font-size:3.2px">{{ if eq $i 0 }}Free: inside {{ lang.FormatNumber 1 (sub $c.D $c.d) }} mm{{ else }}Wound {{ mul $turns 360 }}°: {{ lang.FormatNumber 1 (sub $Dw $c.d) }} mm{{ end }}</text>
+    {{- end }}
+  </svg>
+
+{{- else if eq $case "corrosion" -}}
+  {{- $c := index $get "VS-C-0532" }}{{ $w := add $c.od (mul 2.0 $pad) }}{{ $R := div $c.D 2.0 -}}
+  {{- $p := div (sub $c.L0 (mul 3.0 $c.d)) $c.Na }}{{ $cx := div $w 2.0 -}}
+  <svg viewBox="-2 -2 {{ add $w 4 }} {{ add $c.L0 4 }}" role="img" aria-label="A spring with rust pits along the wire and a crack starting from one pit.">
+    {{ partial "draw/part.html" (dict "c" $c "px" $px "class" "steel" "nest" (dict "x" 0 "y" 0)) }}
+    {{- range $k := seq 2 (int (sub $c.Nt 2.0)) }}
+      {{- range $j, $dt := slice -0.12 -0.03 0.07 0.13 }}
+        {{- $t := add (float $k) $dt }}{{ $y := add (div $c.d 2.0) $c.d (mul $p (sub $t 1.0)) }}
+        {{- $x := add $cx (mul $R (math.Sin (mul 2.0 math.Pi $t))) }}
+    <circle cx="{{ printf "%.2f" $x }}" cy="{{ printf "%.2f" (add (sub $c.L0 $y) (mul (float (sub $j 1)) 0.5)) }}" r="{{ cond (eq (mod (add $k $j) 3) 0) 0.7 0.45 }}" fill="#1B2026"/>
+      {{- end }}
+    {{- end }}
+    {{- $tk := 4.0 }}{{ $yk := add (div $c.d 2.0) $c.d (mul $p (sub $tk 1.0)) }}
+    {{ partial "diag/crack.html" (dict "x" (add $cx 1.5) "y" (sub $c.L0 $yk) "len" (mul $c.d 1.6) "rot" 15) }}
+  </svg>
+
+{{- else if eq $case "disc" -}}
+  {{- $c := index $get "VS-D-0025" }}{{ $mag := 2.0 -}}
+  {{- $ro := div $c.De 2.0 }}{{ $ri := div $c.Di 2.0 }}{{ $T := mul $c.t $mag }}{{ $cx := 16.0 }}{{ $base := 18.0 -}}
+  <svg viewBox="0 0 {{ add $c.De 7 }} 26" role="img" aria-label="Half section of a disc spring pressed flat, with a crack at the top inside edge.">
+    <rect x="0" y="{{ $base }}" width="{{ add $c.De 7 }}" height="2.4" class="plate"/>
+    <rect x="0" y="{{ sub $base $T 2.4 }}" width="{{ add $c.De 7 }}" height="2.4" class="plate"/>
+    {{- range $sgn := slice -1.0 1.0 }}
+    <path d="M{{ add $cx (mul $sgn $ro) }} {{ $base }} L{{ add $cx (mul $sgn $ri) }} {{ $base }} L{{ add $cx (mul $sgn $ri) }} {{ sub $base $T }} L{{ add $cx (mul $sgn $ro) }} {{ sub $base $T }} Z" class="disc" style="fill:#C9D1D8" stroke-width=".3"/>
+    {{- end }}
+    <path d="M{{ add $cx $ri }} {{ sub $base $T }} l.5 1 l-.6 .9 l.6 1 l-.5 .9" class="crack" style="stroke-width:.4"/>
+    <path class="anno-line" d="M{{ sub (add $cx $ri) 0.4 }} {{ sub $base $T 0.3 }} L{{ sub (add $cx $ri) 3 }} 4.2" style="stroke-width:.25"/>
+    <text class="anno" x="{{ sub (add $cx $ri) 3.3 }}" y="4" text-anchor="end" style="font-size:1.3px">Inside top edge</text>
+  </svg>
+{{- end -}}

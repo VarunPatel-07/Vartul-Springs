@@ -1,0 +1,13 @@
+{{- /* All calculated values for one stock part.
+  Context: dict "part" (YAML entry) "family" (compression|extension|torsion|disc).
+  Returns a dict. Keys shared by every family:
+    id family load band movement movement_unit width height size material_name */ -}}
+{{- $r := dict -}}
+{{- if eq .family "compression" }}{{ $r = partial "calc/compression.html" .part }}
+{{- else if eq .family "extension" }}{{ $r = partial "calc/extension.html" .part }}
+{{- else if eq .family "torsion" }}{{ $r = partial "calc/torsion.html" .part }}
+{{- else if eq .family "disc" }}{{ $r = partial "calc/disc.html" .part }}
+{{- else }}{{ errorf "Unknown spring family %q" .family }}{{ end -}}
+{{- $band := partial "calc/band.html" $r.load -}}
+{{- $mt := cond (eq .family "disc") $r.material_name (lower $r.material_name) -}}
+{{- return merge $r (dict "id" .part.id "family" .family "band" $band "note" (.part.note | default "") "material_text" $mt) -}}

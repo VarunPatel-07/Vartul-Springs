@@ -1,0 +1,7 @@
+{{- /* Load band for a force in N. Context: the force (number). */ -}}
+{{- $f := float . -}}
+{{- $band := index hugo.Data.load_bands 0 -}}
+{{- range hugo.Data.load_bands -}}
+  {{- if and (ge $f (float .from)) (lt $f (float .up_to)) }}{{ $band = . }}{{ end -}}
+{{- end -}}
+{{- return $band -}}

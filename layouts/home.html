@@ -1,0 +1,109 @@
+{{ define "main" }}
+{{- $all := partialCached "calc/all.html" "all" -}}
+{{- $c := index (where $all "id" "VS-C-0745") 0 -}}
+{{- $maxTravel := math.Round (mul (math.Min (mul $c.x_safe 1.18) (sub $c.x_solid $c.d)) 1.0) -}}
+{{- $partURL := printf "/stock/%s/" (lower $c.id) | relURL -}}
+
+<section class="press" data-press aria-labelledby="press-h">
+  <div class="wrap press__in">
+    <div class="press__rig" style="--L:{{ $c.L0 }};--max-travel:{{ $maxTravel }};--spring-w:calc({{ $c.od }} * var(--mm) * 1px)">
+      <div class="press__plate" aria-hidden="true"></div>
+      <div class="press__spring">{{ partial "draw/part.html" (dict "c" $c "px" 4 "class" "steel") }}</div>
+      <div class="press__squash">
+        <h1 class="press__headline" id="press-h">Tell us<br>the load.<br>We’ll wind<br>the spring.</h1>
+      </div>
+      <input class="press__input" type="range" min="0" max="{{ $maxTravel }}" step="0.5" value="0"
+        aria-label="Press the plate down. Travel in millimetres" aria-describedby="press-help">
+      <div class="press__floor" aria-hidden="true"></div>
+    </div>
+
+    <div class="press__read">
+      <p class="num press__force"><span data-out="force">0</span><small>N</small></p>
+      <div>
+        <p class="press__band" data-out="band">No load</p>
+        <p class="press__meta">Travel <span data-out="travel">0.0</span> mm at {{ $c.rate_text }}. The wire is at <span data-out="stress">0</span>% of its allowable stress.</p>
+        <p class="press__meta press__warn" data-out="warn" hidden>Past the safe load of {{ lang.FormatNumber 0 $c.load }} N. In service this spring would take a permanent set.</p>
+      </div>
+      <div class="press__meta" id="press-help">
+        <p class="js-only">Drag the plate down, or tab to it and use the arrow keys. Escape lets go.</p>
+        <p>The spring is <a href="{{ $partURL }}">{{ $c.id }}</a>: {{ $c.d }} mm {{ $c.material_text }}, {{ $c.od }} mm outside, {{ $c.L0 }} mm free. The press stops at {{ $maxTravel }} mm.</p>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="press-data">{{ dict
+    "k" $c.k "L0" $c.L0 "d" $c.d "D" $c.D "Nt" $c.Nt "od" $c.od
+    "tau_per_N" $c.tau_per_N "tau_allow" $c.tau_allow "load" $c.load
+    "bands" hugo.Data.load_bands | jsonify | safeJS }}</script>
+</section>
+
+<section class="section--tight" aria-labelledby="bands-h">
+  <div class="wrap split">
+    <h2 id="bands-h">Colour is load</h2>
+    <p class="lede">Die springs have long been painted by how much they carry. We use the same four colours for everything we stock, banded by safe working load. The press above uses the same bands.</p>
+  </div>
+</section>
+<div class="bands">
+{{- range hugo.Data.load_bands }}
+  {{- $band := . }}
+  {{- $in := where $all "band.id" .id }}
+  <div class="field band-{{ .id }}">
+    <div class="wrap band-row">
+      <p class="display band-row__name">{{ .name }}</p>
+      <div>
+        <p class="band-row__range">{{ if eq .from 0 }}Up to {{ lang.FormatNumber 0 .up_to }} N{{ else if gt .up_to 100000 }}Over {{ lang.FormatNumber 0 .from }} N{{ else }}{{ lang.FormatNumber 0 .from }} to {{ lang.FormatNumber 0 .up_to }} N{{ end }}</p>
+        <p><a href="{{ "/stock/" | relURL }}?band={{ .id }}">{{ len $in }} stock {{ cond (eq (len $in) 1) "part" "parts" }} in {{ .colour }}</a></p>
+      </div>
+      <div class="band-row__parts on-field">
+        {{- range $in }}
+        <a href="{{ printf "/stock/%s/" (lower .id) | relURL }}" aria-label="{{ .id }}, {{ .family }} spring, safe load {{ lang.FormatNumber 0 .load }} N">{{ partial "draw/part.html" (dict "c" . "px" 1.1) }}</a>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+{{- end }}
+</div>
+
+<section class="section" aria-labelledby="fam-h">
+  <div class="wrap">
+    <div class="split">
+      <h2 id="fam-h">Four families, one scale</h2>
+      <p class="lede">Each is a stock part drawn from its own dimensions, all at the same scale. A millimetre is the same length in all four drawings.</p>
+    </div>
+    <div class="lineup" style="margin-top: clamp(32px, 5vw, 56px)">
+      <ul class="lineup__row">
+      {{- range hugo.Data.families }}
+        {{- $p := index (where $all "id" .rig_part) 0 }}
+        <li class="lineup__item">
+          <a href="{{ .url | relURL }}">
+            <div class="lineup__fig">{{ partial "draw/part.html" (dict "c" $p "px" 3.2) }}</div>
+            <h3>{{ .name }}</h3>
+          </a>
+          <p>{{ .one_line }}</p>
+          <p class="small muted">Shown: {{ $p.id }}, {{ $p.size }}.</p>
+        </li>
+      {{- end }}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section rule-top" aria-labelledby="order-h">
+  <div class="wrap">
+    <h2 id="order-h">How an order runs</h2>
+    <ol class="steps" style="margin-top: clamp(28px, 4vw, 48px)">
+      <li><div><h3>You send the numbers</h3><p>Load, travel, the space it has to fit, and how many. The <a href="{{ "/calculator/" | relURL }}">calculator</a> can fill in the enquiry for you.</p></div></li>
+      <li><div><h3>We check the design</h3><p>An engineer repeats the sums, then checks what this site leaves out: fatigue life, hook stress, tolerances. If it will not work, we say so and suggest what will.</p></div></li>
+      <li><div><h3>Drawing and price</h3><p>You get a drawing with the loads and lengths we will test to, and a price for your quantity.</p></div></li>
+      <li><div><h3>Samples, then the batch</h3><p>Samples go out for your fit test. The batch is made once you sign off the drawing.</p></div></li>
+    </ol>
+    <p style="margin-top: 32px; display:flex; flex-wrap:wrap; gap:12px">
+      <a class="btn" href="{{ "/enquiry/" | relURL }}">Send an enquiry</a>
+    </p>
+  </div>
+</section>
+{{ end }}
+
+{{ define "scripts" }}
+{{- $js := resources.Get "js/press.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

@@ -1,0 +1,43 @@
+{{- /* The hand calculation for one part, with its own numbers put into each formula.
+  Context: calculated part. Every number here comes from calc/*.html at build time. */ -}}
+{{- $c := . -}}
+<ol class="workings prose">
+{{- if eq $c.family "compression" }}
+  <li>Mean diameter <span class="mono">D = OD − d = {{ $c.od }} − {{ $c.d }} = {{ lang.FormatNumber 1 $c.D }} mm</span>. Spring index <span class="mono">C = D / d = {{ lang.FormatNumber 2 $c.C }}</span>.</li>
+  <li>Active coils, ends closed and ground: <span class="mono">Na = {{ $c.Nt }} − 2 = {{ $c.Na }}</span>.</li>
+  <li>Rate <span class="mono">k = G d⁴ / (8 D³ Na) = {{ lang.FormatNumber 0 $c.G }} × {{ $c.d }}⁴ / (8 × {{ lang.FormatNumber 1 $c.D }}³ × {{ $c.Na }}) = {{ lang.FormatNumber 2 $c.k }} N/mm</span>.</li>
+  <li>Wire strength <span class="mono">Sut = A / d^m = {{ $c.A }} / {{ $c.d }}^{{ $c.m }} = {{ lang.FormatNumber 0 $c.sut }} MPa</span>. Allowed in static use, set not removed: {{ mul $c.frac 100 }}%, so <span class="mono">{{ lang.FormatNumber 0 $c.tau_allow }} MPa</span>.</li>
+  <li>Wahl factor <span class="mono">Kw = (4C − 1)/(4C − 4) + 0.615/C = {{ lang.FormatNumber 3 $c.Kw }}</span>.</li>
+  <li>Load at the allowable stress <span class="mono">F = τ π d³ / (8 D Kw) = {{ lang.FormatNumber 0 $c.F_stress }} N</span>.</li>
+  <li>Solid length <span class="mono">Ls = {{ $c.Nt }} × {{ $c.d }} = {{ lang.FormatNumber 1 $c.Ls }} mm</span>, so {{ lang.FormatNumber 1 $c.x_solid }} mm of travel. At 85% of that: <span class="mono">{{ lang.FormatNumber 0 $c.F_travel }} N</span>.</li>
+  <li>Safe working load is the smaller: <strong>{{ lang.FormatNumber 0 $c.load }} N</strong>, set by {{ if eq $c.limit "stress" }}stress{{ else }}travel{{ end }}, at {{ lang.FormatNumber 1 $c.x_safe }} mm travel.</li>
+  <li>Buckling, ends on flat parallel plates: <span class="mono">L0 / D = {{ lang.FormatNumber 2 $c.slender }}</span>. Below {{ lang.FormatNumber 2 $c.slender_limit }} it cannot buckle.
+    {{- if $c.stable_always }} This one is stable at any travel.
+    {{- else if $c.buckles }} It is likely to buckle at about {{ lang.FormatNumber 1 $c.y_cr }} mm travel, before it reaches its safe load. Guide it in a bore or over a rod.
+    {{- else }} Critical travel is about {{ lang.FormatNumber 1 $c.y_cr }} mm, beyond the working travel.{{ end }}</li>
+{{- else if eq $c.family "extension" }}
+  <li>Mean diameter <span class="mono">D = {{ $c.od }} − {{ $c.d }} = {{ lang.FormatNumber 1 $c.D }} mm</span>, index <span class="mono">C = {{ lang.FormatNumber 2 $c.C }}</span>.</li>
+  <li>Active coils include the loops' share: <span class="mono">Na = Nb + G/E = {{ $c.Nb }} + {{ lang.FormatNumber 0 $c.G }}/{{ lang.FormatNumber 0 $c.E }} = {{ lang.FormatNumber 2 $c.Na }}</span>.</li>
+  <li>Rate <span class="mono">k = G d⁴ / (8 D³ Na) = {{ lang.FormatNumber 2 $c.k }} N/mm</span>.</li>
+  <li>Length inside the loops <span class="mono">L0 = (2C − 1 + Nb) d = {{ lang.FormatNumber 1 $c.L0 }} mm</span>.</li>
+  <li>Initial tension {{ $c.Fi }} N gives a stress of <span class="mono">8 Fi D / (π d³) = {{ lang.FormatNumber 0 $c.tau_i }} MPa</span>. The range that can be wound reliably at this index is {{ lang.FormatNumber 0 $c.tau_i_low }} to {{ lang.FormatNumber 0 $c.tau_i_high }} MPa.</li>
+  <li>Wire strength <span class="mono">Sut = {{ $c.A }} / {{ $c.d }}^{{ $c.m }} = {{ lang.FormatNumber 0 $c.sut }} MPa</span>, {{ mul $c.frac 100 }}% allowed: <span class="mono">{{ lang.FormatNumber 0 $c.tau_allow }} MPa</span>. Wahl factor {{ lang.FormatNumber 3 $c.Kw }}.</li>
+  <li>Safe load from body stress <strong>{{ lang.FormatNumber 0 $c.load }} N</strong>. Extension at that load <span class="mono">(F − Fi) / k = {{ lang.FormatNumber 1 $c.x_safe }} mm</span>.</li>
+  <li>Not included: stress in the loops, which is often higher than in the body. We check the loop on every order.</li>
+{{- else if eq $c.family "torsion" }}
+  <li>Mean diameter <span class="mono">D = {{ $c.od }} − {{ $c.d }} = {{ lang.FormatNumber 1 $c.D }} mm</span>, index <span class="mono">C = {{ lang.FormatNumber 2 $c.C }}</span>.</li>
+  <li>The legs add to the active coils: <span class="mono">Na = Nb + (l1 + l2)/(3πD) = {{ $c.Nb }} + ({{ $c.l1 }} + {{ $c.l2 }})/(3π × {{ lang.FormatNumber 1 $c.D }}) = {{ lang.FormatNumber 2 $c.Na }}</span>.</li>
+  <li>Rate <span class="mono">k = d⁴ E / (10.8 D Na) = {{ lang.FormatNumber 0 $c.k_turn }} N·mm per turn = {{ lang.FormatNumber 2 $c.k_deg }} N·mm per degree</span>. The 10.8 allows for friction between coils.</li>
+  <li>Inner-fibre factor <span class="mono">Ki = (4C² − C − 1) / (4C(C − 1)) = {{ lang.FormatNumber 3 $c.Ki }}</span>.</li>
+  <li>Wire strength <span class="mono">Sut = {{ $c.A }} / {{ $c.d }}^{{ $c.m }} = {{ lang.FormatNumber 0 $c.sut }} MPa</span>; bending allowed: {{ mul $c.frac 100 }}%, <span class="mono">{{ lang.FormatNumber 0 $c.S_allow }} MPa</span>.</li>
+  <li>Safe torque <span class="mono">M = S π d³ / (32 Ki) = {{ lang.FormatNumber 0 $c.M_safe }} N·mm</span>, reached at {{ lang.FormatNumber 0 $c.theta_safe }}°. At {{ $c.r }} mm from the centre that is <strong>{{ lang.FormatNumber 0 $c.load }} N</strong>.</li>
+  <li>Winding closes the coil: at {{ lang.FormatNumber 0 $c.theta_safe }}° the inside diameter shrinks from {{ lang.FormatNumber 1 $c.id_ }} to {{ lang.FormatNumber 1 $c.id_wound }} mm. Keep the arbor under {{ lang.FormatNumber 1 $c.arbor_max }} mm.</li>
+{{- else if eq $c.family "disc" }}
+  <li>Diameter ratio <span class="mono">δ = De / Di = {{ $c.De }} / {{ $c.Di }} = {{ lang.FormatNumber 3 $c.delta }}</span>.</li>
+  <li><span class="mono">K1 = (1/π) ((δ − 1)/δ)² / ((δ + 1)/(δ − 1) − 2/ln δ) = {{ lang.FormatNumber 4 $c.K1 }}</span>.</li>
+  <li>Almen–László, at 75% of the cone height (s = {{ lang.FormatNumber 3 $c.s_safe }} mm):
+    <span class="mono">F = 4E/(1 − μ²) · t⁴/(K1 De²) · (s/t) [ (h0/t − s/t)(h0/t − s/2t) + 1 ] = {{ lang.FormatNumber 0 $c.load }} N</span>, with E = {{ lang.FormatNumber 0 $c.E }} MPa and μ = {{ $c.mu }}.</li>
+  <li>Pressed flat (s = h0 = {{ $c.h0 }} mm) it would carry {{ lang.FormatNumber 0 $c.F_flat }} N. The curve flattens because h0/t = {{ lang.FormatNumber 2 $c.ht }}: the cone gets softer as it opens.</li>
+  <li>For static loads the standard checks the stress at the top edge of the outer rim, point OM: <span class="mono">σOM = 4E/(1 − μ²) · t²/(K1 De²) · (s/t) · 3/π = {{ lang.FormatNumber 0 (math.Abs $c.sigma_OM) }} MPa</span>, against a yield strength of about 1,400 MPa for hardened 51CrV4. The peak compressive stress at the inner edge, point I, is {{ lang.FormatNumber 0 (math.Abs $c.sigma_I) }} MPa; it matters for fatigue, which we check per order.</li>
+{{- end }}
+</ol>

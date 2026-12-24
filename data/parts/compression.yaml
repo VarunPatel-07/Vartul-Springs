@@ -1,0 +1,63 @@
+# Compression springs, ends closed and ground.
+# d: wire diameter, od: outside diameter, free_length: mm. total_coils includes both end coils.
+# Active coils = total_coils - 2. Solid length = total_coils x d.
+# note: optional one-line remark shown on the part page.
+- id: VS-C-0108
+  material: music
+  d: 1.0
+  od: 8
+  free_length: 25
+  total_coils: 10
+  note: Small, bright music wire. A common size for latches and push buttons.
+
+- id: VS-C-0216
+  material: music
+  d: 2.0
+  od: 16
+  free_length: 50
+  total_coils: 9
+
+- id: VS-C-0612
+  material: stainless-302
+  d: 1.6
+  od: 12
+  free_length: 40
+  total_coils: 10
+  note: Stainless for wet or food-contact service. About 15% softer than the same size in carbon steel.
+
+- id: VS-C-0425
+  material: music
+  d: 2.5
+  od: 20
+  free_length: 120
+  total_coils: 22
+  note: Long and slender. It buckles unless it runs in a bore or over a rod; see the buckling check below.
+
+- id: VS-C-0322
+  material: oil-tempered
+  d: 3.2
+  od: 22
+  free_length: 60
+  total_coils: 9
+
+- id: VS-C-0428
+  material: oil-tempered
+  d: 4.0
+  od: 28
+  free_length: 70
+  total_coils: 8.5
+
+- id: VS-C-0532
+  material: chrome-silicon
+  d: 5.0
+  od: 32
+  free_length: 75
+  total_coils: 8
+
+- id: VS-C-0745
+  material: chrome-silicon
+  d: 7.0
+  od: 52
+  free_length: 110
+  total_coils: 7
+  note: This is the spring under the press on our home page.

@@ -1,0 +1,79 @@
+{{ define "main" }}
+{{- $all := partialCached "calc/all.html" "all" -}}
+{{- $fam := index (where hugo.Data.families "id" .Params.family) 0 -}}
+{{- $c := index (where $all "id" $fam.rig_part) 0 -}}
+{{- $parts := where $all "family" $fam.id -}}
+{{- $unit := cond (eq $fam.id "torsion") "°" "mm" -}}
+{{- $max := 0.0 }}{{ $step := 0.1 -}}
+{{- if eq $fam.id "compression" }}{{ $max = $c.x_solid }}{{ else if eq $fam.id "extension" }}{{ $max = mul $c.x_safe 1.2 }}{{ else if eq $fam.id "torsion" }}{{ $max = math.Round (mul $c.theta_safe 1.2) }}{{ $step = 1 }}{{ else }}{{ $max = $c.h0 }}{{ $step = 0.005 }}{{ end -}}
+{{- $label := index (dict "compression" "Travel" "extension" "Extension" "torsion" "Leg turned through" "disc" "Deflection") $fam.id -}}
+
+<div class="wrap page-head">
+  <h1>{{ .Title }}</h1>
+  <p class="lede">{{ .Params.lede }}</p>
+</div>
+
+<section class="rig rule-top" aria-labelledby="rig-h" data-rig>
+  <div class="wrap rig__grid">
+    <div>
+      <h2 id="rig-h" class="visually-hidden">Working rig: {{ $c.id }}</h2>
+      <div class="rig__stage" data-stage>
+        {{- if eq $fam.id "torsion" -}}
+        <svg class="part-svg band-{{ $c.band.id }} rig__svg" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+        {{- else if eq $fam.id "disc" -}}
+        <svg class="part-svg band-{{ $c.band.id }} rig__svg" viewBox="0 0 100 20" aria-hidden="true"><g fill="none" stroke-linejoin="round"></g></svg>
+        {{- else -}}
+        {{ partial "draw/part.html" (dict "c" $c "px" 4 "class" "rig__svg") }}
+        {{- end -}}
+      </div>
+      <div class="rig__controls">
+        <label class="range-label" for="rig-input"><span>{{ $label }}</span><output for="rig-input" data-out="move">0 {{ $unit }}</output></label>
+        <input id="rig-input" type="range" min="0" max="{{ printf "%.3f" $max }}" step="{{ $step }}" value="0" aria-describedby="rig-note">
+      </div>
+      <div class="rig__read">
+        <p class="num rig__value"><span data-out="value">0</span><small data-out="unit">{{ if eq $fam.id "torsion" }}N·m{{ else }}N{{ end }}</small></p>
+        <p class="rig__status" data-out="status">{{ if eq $fam.id "extension" }}Holding: the coils stay closed until the pull passes {{ $c.Fi }} N{{ else }}Free{{ end }}</p>
+      </div>
+      <p class="small" id="rig-note">Rig spring: <a href="{{ partial "part-link.html" $c.id }}">{{ $c.id }}</a>, {{ $c.size }} ({{ $c.size_key }}), {{ $c.material_text }}.{{ with .Params.rig_note }} {{ . }}{{ end }}</p>
+    </div>
+    <div>
+      {{ partial "chart/curve.html" (dict "c" $c "id" "rig-chart" "live" true) }}
+      <p class="small" style="margin-top:10px">{{ .Params.curve_note }}</p>
+    </div>
+  </div>
+  <script type="application/json" id="rig-data">{{ $c | jsonify | safeJS }}</script>
+  <script type="application/json" id="bands-data">{{ hugo.Data.load_bands | jsonify | safeJS }}</script>
+</section>
+
+<section class="wrap section--tight" aria-labelledby="about-h">
+  <div class="split">
+    <h2 id="about-h">{{ .Params.about_heading }}</h2>
+    <div class="prose">{{ .Content }}</div>
+  </div>
+</section>
+
+<section class="wrap section--tight rule-top" aria-labelledby="check-h">
+  <div class="split">
+    <div>
+      <h2 id="check-h">Worked check</h2>
+      <p style="margin-top:16px">The rig spring, {{ $c.id }}, worked by hand. The build runs the same sums, and <code>tools/check-calcs.mjs</code> checks the build against an independent calculation each time the site is deployed.</p>
+    </div>
+    {{ partial "workings.html" $c }}
+  </div>
+</section>
+
+<section class="wrap section--tight rule-top" aria-labelledby="stock-h">
+  <h2 id="stock-h">{{ $fam.name }} in stock</h2>
+  <div style="height:24px"></div>
+  {{ partial "parts-table.html" (dict "parts" $parts "caption" (printf "%s in stock" $fam.name)) }}
+  <p style="margin-top:28px; display:flex; flex-wrap:wrap; gap:12px">
+    <a class="btn" href="{{ "/enquiry/" | relURL }}?type={{ $fam.id }}">Ask for a {{ lower (strings.TrimSuffix "s" $fam.name) }} made to your numbers</a>
+    {{ if eq $fam.id "compression" }}<a class="btn btn--line" href="{{ "/calculator/" | relURL }}">Size one in the calculator</a>{{ end }}
+  </p>
+</section>
+{{ end }}
+
+{{ define "scripts" }}
+{{- $js := resources.Get "js/rig.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

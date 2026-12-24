@@ -1,0 +1,33 @@
+{{- /* Table of parts. Context: dict "parts" (calculated parts) "caption" "filterable" (bool). */ -}}
+{{- $famNames := dict "compression" "Compression" "extension" "Extension" "torsion" "Torsion" "disc" "Disc" -}}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ .caption }}">
+<table class="data">
+  <caption class="visually-hidden">{{ .caption }}</caption>
+  <thead>
+    <tr>
+      <th scope="col">Part</th>
+      <th scope="col">Family</th>
+      <th scope="col">Size</th>
+      <th scope="col">Material</th>
+      <th scope="col" class="n">Rate</th>
+      <th scope="col" class="n">Safe load</th>
+      <th scope="col" class="n">Movement at safe load</th>
+      <th scope="col">Band</th>
+    </tr>
+  </thead>
+  <tbody>
+  {{- range .parts }}
+    <tr class="band-{{ .band.id }}" data-family="{{ .family }}" data-band="{{ .band.id }}" data-load="{{ printf "%.1f" .load }}" data-id="{{ .id }}">
+      <th scope="row"><a href="{{ partial "part-link.html" .id }}">{{ .id }}</a></th>
+      <td>{{ index $famNames .family }}</td>
+      <td>{{ .size }}<br><span class="small muted">{{ .size_key }}</span></td>
+      <td>{{ .material_name }}</td>
+      <td class="n">{{ .rate_text }}</td>
+      <td class="n"><strong>{{ lang.FormatNumber 0 .load }} N</strong>{{ if eq .family "torsion" }}<br><span class="small muted">at {{ .r }} mm</span>{{ end }}</td>
+      <td class="n">{{ lang.FormatNumber 1 .movement }} {{ .movement_unit }}</td>
+      <td><span class="swatch">{{ .band.name }}</span></td>
+    </tr>
+  {{- end }}
+  </tbody>
+</table>
+</div>

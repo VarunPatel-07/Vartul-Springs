@@ -1,0 +1,34 @@
+{{- /* Helical torsion spring, close wound, straight tangential legs.
+  Na = Nb + (l1 + l2) / (3 pi D)            legs counted as extra coils
+  k' = d^4 E / (10.8 D Na)   N·mm per turn  (Shigley eq. 10-51; 10.8 allows for coil friction)
+  sigma = Ki 32 M / (pi d^3),  Ki = (4C^2 - C - 1) / (4C (C - 1))   inner-fibre factor
+  Allowable bending stress Sy = bending_static x Sut (Shigley eq. 10-57).
+  Body diameter when wound up by theta turns: D' = D Nb / (Nb + theta) */ -}}
+{{- $p := . -}}
+{{- $mat := partial "calc/material.html" $p.material -}}
+{{- $d := float $p.d }}{{ $od := float $p.od }}{{ $D := sub $od $d }}{{ $C := div $D $d -}}
+{{- $Nb := float $p.body_coils }}{{ $E := float $mat.E -}}
+{{- $l1 := float $p.leg_1 }}{{ $l2 := float $p.leg_2 }}{{ $r := float $p.load_radius -}}
+{{- $Na := add $Nb (div (add $l1 $l2) (mul 3.0 math.Pi $D)) -}}
+{{- $kTurn := div (mul (math.Pow $d 4.0) $E) (mul 10.8 $D $Na) -}}
+{{- $kDeg := div $kTurn 360.0 -}}
+{{- $Ki := div (sub (sub (mul 4.0 $C $C) $C) 1.0) (mul 4.0 $C (sub $C 1.0)) -}}
+{{- $s := partial "calc/sut.html" (dict "mat" $mat "d" $d) -}}
+{{- $Sy := mul $s.sut (float $mat.bending_static) -}}
+{{- $sigPerNmm := div (mul $Ki 32.0) (mul math.Pi (math.Pow $d 3.0)) -}}
+{{- $M := div $Sy $sigPerNmm -}}
+{{- $theta := div $M $kDeg -}}
+{{- $Dw := div (mul $D $Nb) (add $Nb (div $theta 360.0)) -}}
+{{- $F := div $M $r -}}
+{{- return dict
+  "material_name" $mat.name "mat" $mat
+  "d" $d "od" $od "D" $D "id_" (sub $D $d) "C" $C "Nb" $Nb "Na" $Na "E" $E
+  "l1" $l1 "l2" $l2 "r" $r
+  "sut" $s.sut "A" $s.A "m" $s.m "frac" (float $mat.bending_static) "S_allow" $Sy
+  "Ki" $Ki "k_turn" $kTurn "k_deg" $kDeg "sig_per_Nmm" $sigPerNmm
+  "M_safe" $M "theta_safe" $theta "D_wound" $Dw "id_wound" (sub $Dw $d) "arbor_max" (mul 0.9 (sub $Dw $d))
+  "load" $F
+  "movement" $theta "movement_unit" "°" "rate_text" (printf "%s N·mm/°" (lang.FormatNumber 1 $kDeg))
+  "width" (add $l1 $l2) "height" (mul (add $Nb 1.0) $d)
+  "size" (printf "%g × %g mm, %g coils" $d $od $Nb) "size_key" "d × OD, body coils"
+-}}

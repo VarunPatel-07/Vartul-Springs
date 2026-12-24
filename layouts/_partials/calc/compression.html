@@ -1,0 +1,49 @@
+{{- /* Helical compression spring, round wire, ends closed and ground.
+  k = G d^4 / (8 D^3 Na)                 rate, N/mm
+  tau = Kw 8 F D / (pi d^3)              shear stress, MPa
+  Kw = (4C - 1)/(4C - 4) + 0.615/C       Wahl factor
+  Safe load = the smaller of: load at the allowable stress, and load at 85% of the
+  travel to solid. Buckling: Shigley eq. 10-10, ends on parallel flat plates (alpha 0.5). */ -}}
+{{- $p := . -}}
+{{- $mat := partial "calc/material.html" $p.material -}}
+{{- $d := float $p.d }}{{ $od := float $p.od }}{{ $D := sub $od $d }}{{ $C := div $D $d -}}
+{{- $Nt := float $p.total_coils }}{{ $Na := sub $Nt 2.0 -}}
+{{- $L0 := float $p.free_length }}{{ $Ls := mul $Nt $d -}}
+{{- $G := float $mat.G }}{{ $E := float $mat.E -}}
+{{- $s := partial "calc/sut.html" (dict "mat" $mat "d" $d) -}}
+{{- $tauA := mul $s.sut (float $mat.torsion_static) -}}
+{{- $Kw := add (div (sub (mul 4.0 $C) 1.0) (sub (mul 4.0 $C) 4.0)) (div 0.615 $C) -}}
+{{- $k := div (mul $G (math.Pow $d 4.0)) (mul 8.0 (math.Pow $D 3.0) $Na) -}}
+{{- $tauPerN := div (mul 8.0 $D $Kw) (mul math.Pi (math.Pow $d 3.0)) -}}
+{{- $Fstress := div $tauA $tauPerN -}}
+{{- $xSolid := sub $L0 $Ls }}{{ $Fsolid := mul $k $xSolid }}{{ $tauSolid := mul $Fsolid $tauPerN -}}
+{{- $xTravel := mul 0.85 $xSolid }}{{ $Ftravel := mul $k $xTravel -}}
+{{- $F := math.Min $Fstress $Ftravel -}}
+{{- $limit := cond (lt $Fstress $Ftravel) "stress" "travel" -}}
+{{- $x := div $F $k -}}
+{{- /* buckling */ -}}
+{{- $alpha := 0.5 -}}
+{{- $slender := div $L0 $D -}}
+{{- $slenderLimit := div 2.63 $alpha -}}
+{{- $C1 := div $E (mul 2.0 (sub $E $G)) -}}
+{{- $C2 := div (mul 2.0 math.Pi math.Pi (sub $E $G)) (add (mul 2.0 $G) $E) -}}
+{{- $lam := mul $alpha $slender -}}
+{{- $q := div $C2 (mul $lam $lam) -}}
+{{- $ycr := -1.0 -}}
+{{- if lt $q 1.0 }}{{ $ycr = mul $L0 $C1 (sub 1.0 (math.Sqrt (sub 1.0 $q))) }}{{ end -}}
+{{- $buckles := and (ge $ycr 0.0) (lt $ycr $x) -}}
+{{- return dict
+  "material_name" $mat.name "mat" $mat
+  "d" $d "od" $od "D" $D "id_" (sub $D $d) "C" $C "Nt" $Nt "Na" $Na
+  "L0" $L0 "Ls" $Ls "G" $G "E" $E
+  "sut" $s.sut "A" $s.A "m" $s.m "frac" (float $mat.torsion_static) "tau_allow" $tauA
+  "Kw" $Kw "k" $k "tau_per_N" $tauPerN
+  "F_stress" $Fstress "F_travel" $Ftravel "x_solid" $xSolid "F_solid" $Fsolid "tau_solid" $tauSolid
+  "solid_safe" (le $tauSolid $tauA) "limit" $limit
+  "load" $F "x_safe" $x "L_safe" (sub $L0 $x) "tau_safe" (mul $F $tauPerN)
+  "alpha" $alpha "slender" $slender "slender_limit" $slenderLimit "y_cr" $ycr "buckles" $buckles
+  "stable_always" (lt $slender $slenderLimit)
+  "movement" $x "movement_unit" "mm" "rate_text" (printf "%s N/mm" (lang.FormatNumber 2 $k))
+  "width" $od "height" $L0
+  "size" (printf "%g × %g × %g mm" $d $od $L0) "size_key" "d × OD × free length"
+-}}

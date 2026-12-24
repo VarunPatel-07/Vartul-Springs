@@ -1,0 +1,28 @@
+{{- /* Key points of a part's curve, as a table: the chart's table view.
+  Context: calculated part. */ -}}
+{{- $c := . }}{{ $f := $c.family -}}
+<div class="table-wrap chart-key">
+<table class="data">
+  <caption class="visually-hidden">Key points on the curve for {{ $c.id }}</caption>
+  <thead><tr><th scope="col">Point</th>
+  {{- if eq $f "torsion" }}<th scope="col" class="n">Angle</th><th scope="col" class="n">Torque</th>
+  {{- else }}<th scope="col" class="n">{{ if eq $f "extension" }}Extension{{ else if eq $f "disc" }}Deflection{{ else }}Travel{{ end }}</th><th scope="col" class="n">Force</th>{{ end }}</tr></thead>
+  <tbody>
+  {{- if eq $f "compression" }}
+    <tr><th scope="row">Free</th><td class="n">0 mm</td><td class="n">0 N</td></tr>
+    <tr><th scope="row">Safe working load</th><td class="n">{{ lang.FormatNumber 1 $c.x_safe }} mm</td><td class="n">{{ lang.FormatNumber 0 $c.load }} N</td></tr>
+    <tr><th scope="row">Solid{{ if not $c.solid_safe }} (over stress){{ end }}</th><td class="n">{{ lang.FormatNumber 1 $c.x_solid }} mm</td><td class="n">{{ lang.FormatNumber 0 $c.F_solid }} N</td></tr>
+  {{- else if eq $f "extension" }}
+    <tr><th scope="row">Coils just parting</th><td class="n">0 mm</td><td class="n">{{ lang.FormatNumber 0 $c.Fi }} N</td></tr>
+    <tr><th scope="row">Safe working load</th><td class="n">{{ lang.FormatNumber 1 $c.x_safe }} mm</td><td class="n">{{ lang.FormatNumber 0 $c.load }} N</td></tr>
+  {{- else if eq $f "torsion" }}
+    <tr><th scope="row">Free</th><td class="n">0°</td><td class="n">0 N·m</td></tr>
+    <tr><th scope="row">Safe torque</th><td class="n">{{ lang.FormatNumber 0 $c.theta_safe }}°</td><td class="n">{{ lang.FormatNumber 2 (div $c.M_safe 1000.0) }} N·m</td></tr>
+  {{- else }}
+    <tr><th scope="row">Free</th><td class="n">0 mm</td><td class="n">0 N</td></tr>
+    <tr><th scope="row">75% of cone height</th><td class="n">{{ lang.FormatNumber 3 $c.s_safe }} mm</td><td class="n">{{ lang.FormatNumber 0 $c.load }} N</td></tr>
+    <tr><th scope="row">Flat</th><td class="n">{{ $c.h0 }} mm</td><td class="n">{{ lang.FormatNumber 0 $c.F_flat }} N</td></tr>
+  {{- end }}
+  </tbody>
+</table>
+</div>

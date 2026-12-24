@@ -1,0 +1,34 @@
+{{- /* Disc spring (Belleville), Almen-László equations as used in DIN EN 16983 (formerly DIN 2092).
+  delta = De/Di
+  K1 = (1/pi) ((delta-1)/delta)^2 / ((delta+1)/(delta-1) - 2/ln delta)
+  K2 = (6/pi) ((delta-1)/ln delta - 1) / ln delta
+  K3 = (3/pi) (delta-1) / ln delta
+  F(s) = 4E/(1-mu^2) * t^4/(K1 De^2) * (s/t) * [ (h0/t - s/t)(h0/t - s/(2t)) + 1 ]
+  sigma_OM = -4E/(1-mu^2) * t^2/(K1 De^2) * (s/t) * 3/pi
+  sigma_I  = -4E/(1-mu^2) * t^2/(K1 De^2) * (s/t) * [ K2 (h0/t - s/(2t)) + K3 ]
+  Safe load: F at s = 0.75 h0, as in DIN 2093 tables. */ -}}
+{{- $p := . -}}
+{{- $E := 206000.0 }}{{ $mu := 0.3 -}}
+{{- $De := float $p.De }}{{ $Di := float $p.Di }}{{ $t := float $p.t }}{{ $h0 := float $p.h0 -}}
+{{- $dl := div $De $Di }}{{ $ln := math.Log $dl -}}
+{{- $K1 := div (mul (div 1.0 math.Pi) (math.Pow (div (sub $dl 1.0) $dl) 2.0)) (sub (div (add $dl 1.0) (sub $dl 1.0)) (div 2.0 $ln)) -}}
+{{- $K2 := div (mul (div 6.0 math.Pi) (sub (div (sub $dl 1.0) $ln) 1.0)) $ln -}}
+{{- $K3 := mul (div 3.0 math.Pi) (div (sub $dl 1.0) $ln) -}}
+{{- $Ec := div (mul 4.0 $E) (sub 1.0 (mul $mu $mu)) -}}
+{{- $cF := div (mul $Ec (math.Pow $t 4.0)) (mul $K1 $De $De) -}}
+{{- $cS := div (mul $Ec $t $t) (mul $K1 $De $De) -}}
+{{- $s := mul 0.75 $h0 }}{{ $st := div $s $t }}{{ $ht := div $h0 $t -}}
+{{- $F := mul $cF $st (add (mul (sub $ht $st) (sub $ht (div $st 2.0))) 1.0) -}}
+{{- $Fc := div (mul $Ec (math.Pow $t 3.0) $h0) (mul $K1 $De $De) -}}
+{{- $sOM := mul -1.0 $cS $st (div 3.0 math.Pi) -}}
+{{- $sI := mul -1.0 $cS $st (add (mul $K2 (sub $ht (div $st 2.0))) $K3) -}}
+{{- return dict
+  "material_name" "51CrV4 spring steel" "E" $E "mu" $mu
+  "De" $De "Di" $Di "t" $t "h0" $h0 "l0" (add $t $h0) "delta" $dl "ht" $ht
+  "K1" $K1 "K2" $K2 "K3" $K3 "cF" $cF
+  "load" $F "s_safe" $s "F_flat" $Fc "sigma_OM" $sOM "sigma_I" $sI
+  "movement" $s "movement_unit" "mm" "rate_text" "Not linear"
+  "width" $De "height" (add $t $h0)
+  "size" (printf "%g × %g × %g mm" $De $Di $t) "size_key" "De × Di × t"
+  "series" $p.series
+-}}

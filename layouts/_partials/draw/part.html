@@ -1,0 +1,55 @@
+{{- /* SVG drawing of a stock part from its own dimensions, viewBox in mm.
+  Context dict:
+    c     calculated part (from calc/part.html)
+    px    roughly how many screen pixels one mm will get; sets the outline weight
+    state optional deflection: mm of travel (compression, extension, disc) or degrees (torsion)
+    class optional extra class on the svg
+  The svg carries --w and --h in mm so CSS can size it at true scale. */ -}}
+{{- $c := .c }}{{ $px := float (.px | default 2) }}{{ $o := div 1.1 $px -}}
+{{- $state := float (.state | default 0) -}}
+{{- $bow := float (.bow | default 0) -}}
+{{- $pad := add (mul 2.0 $o) 0.5 -}}
+{{- $fam := $c.family -}}
+{{- $W := 0.0 }}{{ $H := 0.0 }}{{ $body := "" -}}
+{{- if eq $fam "compression" -}}
+  {{- $L := sub $c.L0 $state -}}
+  {{- $p := div (sub $L (mul 3.0 $c.d)) $c.Na -}}
+  {{- $W = add $c.od (mul 2.0 $pad) (mul 2.0 (math.Abs $bow)) }}{{ $H = $L -}}
+  {{- $h := partial "draw/helix.html" (dict "d" $c.d "R" (div $c.D 2.0) "turns" $c.Nt "p" $p "ends" 1 "y0" (div $c.d 2.0) "cx" (div $W 2.0) "H" $H "bow" $bow) -}}
+  {{- $body = partial "draw/wire.html" (dict "h" $h "d" $c.d "o" $o) -}}
+{{- else if eq $fam "extension" -}}
+  {{- $p := add $c.d (div $state $c.Nb) -}}
+  {{- $bodyLen := add (mul $p $c.Nb) $c.d -}}
+  {{- $W = add $c.od (mul 2.0 $pad) }}{{ $H = add (mul 2.0 $c.D) $bodyLen -}}
+  {{- $cx := div $W 2.0 }}{{ $rl := div (sub $c.D $c.d) 2.0 -}}
+  {{- $h := partial "draw/helix.html" (dict "d" $c.d "R" (div $c.D 2.0) "turns" $c.Nb "p" $p "ends" 0 "y0" (add $c.D (div $c.d 2.0)) "cx" $cx "H" $H) -}}
+  {{- $loops := printf `<circle cx="%.2f" cy="%.2f" r="%.2f" class="w-edge" stroke-width="%.3f"/><circle cx="%.2f" cy="%.2f" r="%.2f" class="w-fill" stroke-width="%.3f"/><circle cx="%.2f" cy="%.2f" r="%.2f" class="w-edge" stroke-width="%.3f"/><circle cx="%.2f" cy="%.2f" r="%.2f" class="w-fill" stroke-width="%.3f"/>`
+      $cx (sub $H (div $c.D 2.0)) $rl (add $c.d (mul 2.0 $o)) $cx (sub $H (div $c.D 2.0)) $rl $c.d
+      $cx (div $c.D 2.0) $rl (add $c.d (mul 2.0 $o)) $cx (div $c.D 2.0) $rl $c.d -}}
+  {{- $body = printf "%s%s" $loops (partial "draw/wire.html" (dict "h" $h "d" $c.d "o" $o)) -}}
+{{- else if eq $fam "torsion" -}}
+  {{- $bodyLen := mul (add $c.Nb 1.0) $c.d -}}
+  {{- $W = add $c.l1 $c.l2 (mul 2.0 $pad) }}{{ $H = add $bodyLen (mul 2.0 $o) -}}
+  {{- $cx := add $c.l1 $pad }}{{ $R := div $c.D 2.0 -}}
+  {{- $h := partial "draw/helix.html" (dict "d" $c.d "R" $R "turns" $c.Nb "p" $c.d "ends" 0 "y0" (add (div $c.d 2.0) $o) "cx" $cx "H" $H) -}}
+  {{- $yb := sub $H (add (div $c.d 2.0) $o) }}{{ $yt := add (div $c.d 2.0) $o -}}
+  {{- $legs := printf `<path d="M%.2f %.2f H%.2f M%.2f %.2f H%.2f" class="w-edge" stroke-width="%.3f"/><path d="M%.2f %.2f H%.2f M%.2f %.2f H%.2f" class="w-fill" stroke-width="%.3f"/>`
+      $cx $yb $pad $cx $yt (sub $W $pad) (add $c.d (mul 2.0 $o))
+      $cx $yb $pad $cx $yt (sub $W $pad) $c.d -}}
+  {{- $body = printf "%s%s" (partial "draw/wire.html" (dict "h" $h "d" $c.d "o" $o)) $legs -}}
+{{- else if eq $fam "disc" -}}
+  {{- $s := math.Min $state $c.h0 -}}
+  {{- $h := sub $c.h0 $s -}}
+  {{- $W = add $c.De (mul 2.0 $pad) }}{{ $H = add $c.t $h (mul 2.0 $o) -}}
+  {{- $cx := div $W 2.0 }}{{ $ro := div $c.De 2.0 }}{{ $ri := div $c.Di 2.0 }}{{ $b := sub $H $o -}}
+  {{- /* side view: outer rim at the bottom, inner edge raised by h */ -}}
+  {{- $body = printf `<path d="M%.2f %.2f L%.2f %.2f L%.2f %.2f L%.2f %.2f L%.2f %.2f L%.2f %.2f Z" class="disc" stroke-width="%.3f"/><path d="M%.2f %.2f L%.2f %.2f M%.2f %.2f L%.2f %.2f" class="disc-line" stroke-width="%.3f"/>`
+      (sub $cx $ro) $b  (add $cx $ro) $b  (add $cx $ro) (sub $b $c.t)  (add $cx $ri) (sub $b $c.t $h)  (sub $cx $ri) (sub $b $c.t $h)  (sub $cx $ro) (sub $b $c.t)
+      $o
+      (sub $cx $ri) (sub $b $c.t $h) (sub $cx $ri) (sub $b $h)  (add $cx $ri) (sub $b $c.t $h) (add $cx $ri) (sub $b $h)
+      $o -}}
+{{- end -}}
+<svg class="part-svg band-{{ $c.band.id }} {{ .class }}"{{ with .nest }} x="{{ .x }}" y="{{ .y }}" width="{{ printf "%.2f" $W }}" height="{{ printf "%.2f" $H }}"{{ end }} viewBox="0 0 {{ printf "%.2f %.2f" $W $H }}" style="--w:{{ printf "%.2f" $W }};--h:{{ printf "%.2f" $H }}" role="img" aria-label="{{ $c.id }}, drawn from its dimensions: {{ $c.size }}">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">{{ $body | safeHTML }}</g>
+</svg>
+{{- /**/ -}}

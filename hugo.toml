@@ -1,0 +1,86 @@
+baseURL = "https://vartul-springs.pages.dev/"
+locale = "en-IN"
+title = "Vartul Springs"
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term", "rss"]
+
+[pagination]
+  pagerSize = 100
+
+[params]
+  description = "Compression, extension, torsion and disc springs made in Ahmedabad. Find a stock part or size your own, then send an enquiry with real numbers."
+  city = "Ahmedabad, Gujarat, India"
+  # Placeholder. Replace with the real enquiry address before launch.
+  email = "enquiries@vartul-springs.example"
+
+  # Zoho CRM Web-to-Lead. Leave enabled = false until the values below are real.
+  # See README, "Connecting Zoho CRM".
+  [params.zoho]
+    enabled = false
+    # India data centre. Use crm.zoho.com, crm.zoho.eu etc. for other data centres.
+    action = "https://crm.zoho.in/crm/WebToLeadForm"
+    xnQsjsdp = ""
+    xmIwtLD = ""
+    actionType = "TGVhZHM="
+    # Zoho sends the visitor here after it accepts the form.
+    returnPath = "/enquiry/?sent=1"
+    # Zoho field names for our custom lead fields. Create these in Zoho first.
+    [params.zoho.fields]
+      part = "LEADCF1"
+      spring_type = "LEADCF2"
+      quantity = "LEADCF3"
+      specification = "LEADCF4"
+
+[menus]
+  [[menus.main]]
+    name = "Stock springs"
+    pageRef = "/stock"
+    weight = 10
+  [[menus.main]]
+    name = "Compression"
+    pageRef = "/compression-springs"
+    weight = 20
+  [[menus.main]]
+    name = "Extension"
+    pageRef = "/extension-springs"
+    weight = 30
+  [[menus.main]]
+    name = "Torsion"
+    pageRef = "/torsion-springs"
+    weight = 40
+  [[menus.main]]
+    name = "Disc"
+    pageRef = "/disc-springs"
+    weight = 50
+  [[menus.main]]
+    name = "Calculator"
+    pageRef = "/calculator"
+    weight = 60
+  [[menus.main]]
+    name = "Materials"
+    pageRef = "/materials"
+    weight = 70
+  [[menus.main]]
+    name = "Why springs break"
+    pageRef = "/why-springs-break"
+    weight = 80
+  [[menus.main]]
+    name = "Enquiry"
+    pageRef = "/enquiry"
+    weight = 90
+
+[sitemap]
+  changeFreq = "monthly"
+
+[markup.goldmark.renderer]
+  unsafe = false
+
+[minify]
+  minifyOutput = true
+
+[build]
+  [build.buildStats]
+    enable = false
+
+[outputs]
+  home = ["html", "json"]

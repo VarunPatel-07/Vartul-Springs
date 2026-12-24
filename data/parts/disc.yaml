@@ -1,0 +1,46 @@
+# Disc springs (Belleville washers) to DIN 2093 dimensions, 51CrV4 or C75 steel.
+# De: outside diameter, Di: inside diameter, t: thickness, h0: free cone height. All mm.
+# Safe load is taken at 75% of h0, as DIN 2093 tables do.
+- id: VS-D-0008
+  series: A
+  De: 8
+  Di: 4.2
+  t: 0.4
+  h0: 0.2
+
+- id: VS-D-0125
+  series: A
+  De: 12.5
+  Di: 6.2
+  t: 0.7
+  h0: 0.3
+
+- id: VS-D-0016
+  series: A
+  De: 16
+  Di: 8.2
+  t: 0.9
+  h0: 0.35
+
+- id: VS-D-0025
+  series: A
+  De: 25
+  Di: 12.2
+  t: 1.5
+  h0: 0.55
+
+- id: VS-D-0040
+  series: A
+  De: 40
+  Di: 20.4
+  t: 2.25
+  h0: 0.9
+  note: DIN 2093 lists 6.5 kN at 75% travel for this size; our calculation gives 6500 N.
+
+- id: VS-D-0040C
+  series: C
+  De: 40
+  Di: 20.4
+  t: 1.0
+  h0: 1.3
+  note: A thin disc with a tall cone. Its force curve flattens well before it is pressed flat. DIN 2093 lists 1.02 kN at 75% travel for this size.

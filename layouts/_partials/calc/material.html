@@ -1,0 +1,4 @@
+{{- /* Look up a material by id. Context: the id. Fails the build if it is missing. */ -}}
+{{- $m := where hugo.Data.materials "id" . -}}
+{{- if not $m }}{{ errorf "Unknown material %q. Check data/materials.yaml." . }}{{ end -}}
+{{- return index $m 0 -}}

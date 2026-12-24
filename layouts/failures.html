@@ -1,0 +1,37 @@
+{{ define "main" }}
+{{- $all := partialCached "calc/all.html" "all" -}}
+{{- $figs := dict -}}
+{{- range .Params.cases }}{{ $figs = merge $figs (dict .id (partial "diag/figure.html" (dict "case" .id "all" $all))) }}{{ end -}}
+<div class="wrap page-head">
+  <h1>{{ .Title }}</h1>
+  <p class="lede">{{ .Params.lede }}</p>
+</div>
+
+<nav class="wrap" aria-label="Failures by what you see">
+  <ul class="diag-index">
+  {{- range .Params.cases }}
+    <li><a href="#{{ .id }}"><span aria-hidden="true">{{ index $figs .id }}</span><strong>{{ .title }}</strong></a></li>
+  {{- end }}
+  </ul>
+</nav>
+
+<div class="wrap section--tight">
+{{- range .Params.cases }}
+  <section class="diag" id="{{ .id }}" aria-labelledby="{{ .id }}-h">
+    <figure class="diag__fig">{{ index $figs .id }}</figure>
+    <div>
+      <h2 id="{{ .id }}-h">{{ .title }}</h2>
+      <dl style="margin-top:20px">
+        <div><dt>What you see</dt><dd>{{ .see }}</dd></div>
+        <div><dt>Why it happened</dt><dd>{{ .why }}</dd></div>
+        <div><dt>What to change</dt><dd>{{ .fix }}</dd></div>
+      </dl>
+    </div>
+  </section>
+{{- end }}
+  <div class="rule-top" style="padding-top:32px">
+    <p class="lede">Send us the broken spring's dimensions, how it is loaded and how many cycles it saw. We will tell you what we think happened, before quoting anything.</p>
+    <p style="margin-top:20px"><a class="btn" href="{{ "/enquiry/" | relURL }}?type=failure">Describe a failure</a></p>
+  </div>
+</div>
+{{ end }}

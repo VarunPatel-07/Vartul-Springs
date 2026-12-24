@@ -1,0 +1,10 @@
+{{ define "main" }}
+<div class="wrap lost">
+  <h1>Nothing at this address</h1>
+  <p class="lede" style="margin-top:20px">The page may have moved, or the part number may have changed. Stock parts all live under one list.</p>
+  <p style="margin-top:28px; display:flex; flex-wrap:wrap; gap:12px">
+    <a class="btn" href="{{ "/stock/" | relURL }}">Stock springs</a>
+    <a class="btn btn--line" href="{{ "/calculator/" | relURL }}">Calculator</a>
+  </p>
+</div>
+{{ end }}

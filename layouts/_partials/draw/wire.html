@@ -1,0 +1,7 @@
+{{- /* Render helix paths as wire: back strands in ink, each front strand outlined in ink
+  and filled with the load colour. Context: dict "h" (helix result) "d" "o" (outline, mm) "band". */ -}}
+{{- $d := float .d }}{{ $o := float .o -}}
+<path d="{{ .h.back }}" class="w-back" stroke-width="{{ printf "%.3f" $d }}"/>
+{{- range .h.fronts }}
+<path d="{{ . }}" class="w-edge" stroke-width="{{ printf "%.3f" (add $d (mul 2.0 $o)) }}"/><path d="{{ . }}" class="w-fill" stroke-width="{{ printf "%.3f" $d }}"/>
+{{- end -}}

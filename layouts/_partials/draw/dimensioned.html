@@ -1,0 +1,31 @@
+{{- /* A part drawing with dimension lines for its overall width and height.
+  Context: dict "c" (calculated part) "maxw" "maxh" (screen px to fit in). */ -}}
+{{- $c := .c -}}
+{{- $W := float $c.width }}{{ $H := float $c.height -}}
+{{- $px := math.Min (div (float .maxw) (add $W 30.0)) (div (float .maxh) (add $H 30.0)) -}}
+{{- $px = math.Min $px 14.0 -}}
+{{- $fs := div 14.0 $px }}{{ $gap := div 22.0 $px }}{{ $tick := div 5.0 $px }}{{ $lw := div 1.2 $px -}}
+{{- $mt := add $gap $fs (div 8.0 $px) }}{{ $mr := add $gap (mul $fs 4.6) -}}
+{{- /* the part svg is a little wider than its nominal size (outline padding); measure the nominal size */ -}}
+{{- $pad := add (mul 2.0 (div 1.1 $px)) 0.5 -}}
+{{- $innerW := $W }}{{ $innerH := $H -}}
+{{- if in (slice "compression" "extension") $c.family }}{{ $innerW = add $W (mul 2.0 $pad) }}{{ else if eq $c.family "torsion" }}{{ $innerW = add $W (mul 2.0 $pad) }}{{ $innerH = add $H (mul 2.0 (div 1.1 $px)) }}{{ else }}{{ $innerW = add $W (mul 2.0 $pad) }}{{ $innerH = add $H (mul 2.0 (div 1.1 $px)) }}{{ end -}}
+{{- $TW := add $innerW $mr 1.0 }}{{ $TH := add $innerH $mt 1.0 -}}
+{{- $x0 := add (div (sub $innerW $W) 2.0) 0.0 }}{{ $x1 := add $x0 $W -}}
+{{- $yTop := $mt }}{{ $yBot := add $mt $innerH -}}
+{{- if in (slice "torsion" "disc") $c.family }}{{ $yTop = add $mt (div 1.1 $px) }}{{ $yBot = sub (add $mt $innerH) (div 1.1 $px) }}{{ end -}}
+{{- $label := "" }}{{ $hlabel := "" -}}
+{{- if eq $c.family "compression" }}{{ $label = printf "OD %g" $c.od }}{{ $hlabel = printf "%g free" $c.L0 -}}
+{{- else if eq $c.family "extension" }}{{ $label = printf "OD %g" $c.od }}{{ $hlabel = printf "%s overall" (lang.FormatNumber 1 $H) -}}
+{{- else if eq $c.family "torsion" }}{{ $label = printf "%g legs" $W }}{{ $hlabel = printf "%s body" (lang.FormatNumber 1 $H) -}}
+{{- else }}{{ $label = printf "De %g" $c.De }}{{ $hlabel = printf "l0 %s" (lang.FormatNumber 2 $H) }}{{ end -}}
+{{- $xd := add $innerW $gap -}}
+<svg class="dimensioned" viewBox="0 0 {{ printf "%.2f %.2f" $TW $TH }}" width="{{ printf "%.0f" (mul $TW $px) }}" height="{{ printf "%.0f" (mul $TH $px) }}" role="img" aria-label="{{ $c.id }} drawn to scale from its dimensions. {{ $label }} mm, {{ $hlabel }} mm.">
+  {{ partial "draw/part.html" (dict "c" $c "px" $px "nest" (dict "x" 0 "y" (printf "%.2f" $mt))) }}
+  <g class="dim" style="stroke-width:{{ printf "%.3f" $lw }}">
+    <path d="M{{ printf "%.2f %.2f" $x0 (sub $mt $tick) }} V{{ printf "%.2f" (sub $mt (mul 3.0 $tick)) }} M{{ printf "%.2f %.2f" $x1 (sub $mt $tick) }} V{{ printf "%.2f" (sub $mt (mul 3.0 $tick)) }} M{{ printf "%.2f %.2f" $x0 (sub $mt (mul 2.0 $tick)) }} H{{ printf "%.2f" $x1 }}" stroke-width="{{ printf "%.3f" $lw }}"/>
+    <path d="M{{ printf "%.2f %.2f" (sub $xd $tick) $yTop }} H{{ printf "%.2f" (add $xd $tick) }} M{{ printf "%.2f %.2f" (sub $xd $tick) $yBot }} H{{ printf "%.2f" (add $xd $tick) }} M{{ printf "%.2f %.2f" $xd $yTop }} V{{ printf "%.2f" $yBot }}" stroke-width="{{ printf "%.3f" $lw }}"/>
+    <text x="{{ printf "%.2f" (div (add $x0 $x1) 2.0) }}" y="{{ printf "%.2f" (sub $mt (mul 3.0 $tick) (div 4.0 $px)) }}" text-anchor="middle" style="font-size:{{ printf "%.3f" $fs }}px">{{ $label }}</text>
+    <text x="{{ printf "%.2f" (add $xd (mul 2.0 $tick)) }}" y="{{ printf "%.2f" (add (div (add $yTop $yBot) 2.0) (div $fs 3.0)) }}" style="font-size:{{ printf "%.3f" $fs }}px">{{ $hlabel }}</text>
+  </g>
+</svg>

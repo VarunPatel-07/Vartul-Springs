@@ -1,0 +1,120 @@
+{{ define "main" }}
+{{- $z := site.Params.zoho -}}
+{{- $on := and $z.enabled $z.xnQsjsdp $z.xmIwtLD -}}
+<div class="wrap page-head">
+  <h1>Enquiry</h1>
+  <p class="lede">Numbers help us most. If you came from a part or the calculator, they are already filled in below.</p>
+</div>
+
+<div class="wrap section--tight rule-top" data-enquiry data-connected="{{ if $on }}true{{ else }}false{{ end }}">
+  <div class="split split--wide-left">
+  <form class="stack" id="enquiry-form" novalidate
+    {{- if $on }} action="{{ $z.action }}" method="POST" accept-charset="UTF-8"{{ else }} action="{{ "/enquiry/" | relURL }}" method="GET"{{ end }}>
+    {{- if $on }}
+    <input type="hidden" name="xnQsjsdp" value="{{ $z.xnQsjsdp }}">
+    <input type="hidden" name="zc_gad" value="">
+    <input type="hidden" name="xmIwtLD" value="{{ $z.xmIwtLD }}">
+    <input type="hidden" name="actionType" value="{{ $z.actionType }}">
+    <input type="hidden" name="returnURL" value="{{ $z.returnPath | absURL }}">
+    <input type="hidden" name="First Name" value="">
+    <input type="hidden" name="{{ $z.fields.specification }}" value="" data-spec-field>
+    <input type="hidden" name="Lead Source" value="Website">
+    {{- else }}
+    <div class="notice" role="note">
+      <strong>This form is not connected yet.</strong>
+      Pressing the button will not send anything. It will put your enquiry together as text, ready to copy into an email to <a href="mailto:{{ site.Params.email }}">{{ site.Params.email }}</a>.
+    </div>
+    {{- end }}
+
+    <div class="notice" role="status" data-sent hidden>
+      <strong>Zoho accepted your enquiry.</strong>
+      It is now in our system. An engineer will reply by email.
+    </div>
+
+    <fieldset class="group">
+      <legend>The spring</legend>
+      <div class="form-grid">
+        <label><span class="field-label">Type</span>
+          <select name="{{ if $on }}{{ $z.fields.spring_type }}{{ else }}type{{ end }}" data-key="type">
+            <option value="">Not sure yet</option>
+            <option value="compression">Compression</option>
+            <option value="extension">Extension</option>
+            <option value="torsion">Torsion</option>
+            <option value="disc">Disc</option>
+            <option value="failure">A spring that failed</option>
+          </select></label>
+        <label><span class="field-label">Stock part number <span class="muted">(optional)</span></span>
+          <input type="text" name="{{ if $on }}{{ $z.fields.part }}{{ else }}part{{ end }}" data-key="part" autocomplete="off" placeholder="VS-C-0428"></label>
+        <label><span class="field-label">Quantity</span>
+          <input type="number" name="{{ if $on }}{{ $z.fields.quantity }}{{ else }}qty{{ end }}" data-key="qty" min="1" step="1" inputmode="numeric"></label>
+        <label><span class="field-label">Material, if you need one</span>
+          <select data-key="mat" data-spec="Material">
+            <option value="">Our choice</option>
+            {{- range hugo.Data.materials }}<option value="{{ .id }}">{{ .name }}</option>{{ end }}
+          </select></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Numbers</legend>
+      <p class="hint" style="margin:0 0 16px">Fill in what you know. Two loads at two lengths is the most useful thing you can send.</p>
+      <div class="form-grid form-grid--3">
+        <label><span class="field-label">Wire diameter</span><span class="unit-input"><input type="number" step="any" data-key="d" data-spec="Wire diameter (mm)" inputmode="decimal"><span>mm</span></span></label>
+        <label><span class="field-label">Outside diameter</span><span class="unit-input"><input type="number" step="any" data-key="od" data-spec="Outside diameter (mm)" inputmode="decimal"><span>mm</span></span></label>
+        <label><span class="field-label">Free length</span><span class="unit-input"><input type="number" step="any" data-key="L0" data-spec="Free length (mm)" inputmode="decimal"><span>mm</span></span></label>
+        <label><span class="field-label">Total coils</span><input type="number" step="any" data-key="Nt" data-spec="Total coils" inputmode="decimal"></label>
+        <label><span class="field-label">Working length</span><span class="unit-input"><input type="number" step="any" data-key="L1" data-spec="Working length (mm)" inputmode="decimal"><span>mm</span></span></label>
+        <label><span class="field-label">Load at that length</span><span class="unit-input"><input type="number" step="any" data-key="F1" data-spec="Load at working length (N)" inputmode="decimal"><span>N</span></span></label>
+        <label><span class="field-label">Second length</span><span class="unit-input"><input type="number" step="any" data-key="L2" data-spec="Second length (mm)" inputmode="decimal"><span>mm</span></span></label>
+        <label><span class="field-label">Load at second length</span><span class="unit-input"><input type="number" step="any" data-key="F2" data-spec="Load at second length (N)" inputmode="decimal"><span>N</span></span></label>
+        <label><span class="field-label">Cycles in its life</span><input type="text" data-key="cycles" data-spec="Cycles in life" placeholder="e.g. 100,000"></label>
+        <label><span class="field-label">Largest outside diameter</span><span class="unit-input"><input type="number" step="any" data-key="bore" data-spec="Fits in a bore of (mm)" inputmode="decimal"><span>mm</span></span></label>
+        <label><span class="field-label">Smallest inside diameter</span><span class="unit-input"><input type="number" step="any" data-key="rod" data-spec="Fits over a rod of (mm)" inputmode="decimal"><span>mm</span></span></label>
+        <input type="hidden" data-key="ends" data-spec="Ends">
+        <input type="hidden" data-key="k" data-spec="Rate from calculator (N/mm)">
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>You</legend>
+      <div class="form-grid">
+        <label><span class="field-label">Name</span>
+          <input type="text" name="{{ if $on }}Last Name{{ else }}name{{ end }}" data-key="name" autocomplete="name" required></label>
+        <label><span class="field-label">Company</span>
+          <input type="text" name="{{ if $on }}Company{{ else }}company{{ end }}" data-key="company" autocomplete="organization"></label>
+        <label><span class="field-label">Email</span>
+          <input type="email" name="{{ if $on }}Email{{ else }}email{{ end }}" data-key="email" autocomplete="email" required></label>
+        <label class="full"><span class="field-label">Anything else</span>
+          <textarea name="{{ if $on }}Description{{ else }}notes{{ end }}" data-key="notes" placeholder="What the spring does, what it fits into, temperature, finish."></textarea></label>
+      </div>
+    </fieldset>
+
+    <p class="form-error" data-error role="alert" hidden></p>
+    <p><button class="btn" type="submit">{{ if $on }}Send enquiry{{ else }}Put my enquiry together{{ end }}</button></p>
+  </form>
+
+  <aside class="stack" aria-labelledby="out-h">
+    <div data-output hidden>
+      <h2 id="out-h" tabindex="-1">Your enquiry, not sent</h2>
+      <p style="margin-block:12px">Nothing has been sent. Copy this into an email, or use the button to open one with it filled in.</p>
+      <textarea readonly data-text rows="16" aria-label="Your enquiry as text"></textarea>
+      <p style="display:flex; flex-wrap:wrap; gap:12px; margin-top:12px">
+        <button class="btn" type="button" data-copy>Copy the text</button>
+        <a class="btn btn--line" data-mailto href="mailto:{{ site.Params.email }}">Open in my email</a>
+      </p>
+      <p class="small" data-copied role="status"></p>
+    </div>
+    <div class="prose">
+      <h2 class="h3-size">What happens next</h2>
+      <p>An engineer reads every enquiry and checks the numbers. You get a reply with a drawing and a price, or a question if something does not add up.</p>
+      <p class="small muted">We use your details only to answer this enquiry.</p>
+    </div>
+  </aside>
+  </div>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+{{- $js := resources.Get "js/enquiry.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

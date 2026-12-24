@@ -1,0 +1,27 @@
+# One load scale for the whole site. Colour always means load.
+# A part's band comes from its safe working load in newtons ("up_to" is exclusive).
+# Torsion springs use the force at the end of the loaded leg.
+- id: light
+  name: Light
+  colour: green
+  hex: "#45B862"
+  from: 0
+  up_to: 500
+- id: medium
+  name: Medium
+  colour: blue
+  hex: "#5AA2FF"
+  from: 500
+  up_to: 1000
+- id: heavy
+  name: Heavy
+  colour: red
+  hex: "#FF5F49"
+  from: 1000
+  up_to: 1500
+- id: extra-heavy
+  name: Extra heavy
+  colour: yellow
+  hex: "#FFC91F"
+  from: 1500
+  up_to: 1000000000

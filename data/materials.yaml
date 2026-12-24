@@ -1,0 +1,102 @@
+# Spring wire materials.
+#
+# Minimum tensile strength: Sut = A / d^m  (Sut in MPa, d in mm).
+# Constants A and m, elastic moduli E and G, and the allowable stress fractions are
+# taken from Budynas & Nisbett, Shigley's Mechanical Engineering Design, 10th ed.:
+#   table 10-4 (A, m), table 10-5 (E, G), table 10-6 and eq. 10-57 (allowables).
+# E and G are in MPa. Where table 10-5 lists several values by diameter, the
+# value for 1.6 to 3 mm wire is used.
+#
+# torsion_static: allowable shear stress for compression and extension spring
+#                 bodies in static service, as a fraction of Sut, set not removed.
+# bending_static: allowable bending stress for torsion springs, as a fraction of Sut.
+#
+# To add a material, copy a block. "strength" may have several diameter ranges.
+
+- id: music
+  name: Music wire
+  standard: ASTM A228, close to EN 10270-1 DH
+  use: Small springs that need the highest strength. Bright finish, needs protection from rust.
+  E: 196500
+  G: 81000
+  torsion_static: 0.45
+  bending_static: 0.78
+  max_temp_c: 120
+  strength:
+    - { from: 0.10, to: 6.5, A: 2211, m: 0.145 }
+
+- id: hard-drawn
+  name: Hard-drawn steel
+  standard: ASTM A227, close to EN 10270-1 SH
+  use: Cheapest general-purpose wire for static or lightly cycled springs.
+  E: 197200
+  G: 79300
+  torsion_static: 0.45
+  bending_static: 0.78
+  max_temp_c: 120
+  strength:
+    - { from: 0.7, to: 12.7, A: 1783, m: 0.190 }
+
+- id: oil-tempered
+  name: Oil-tempered steel
+  standard: ASTM A229, close to EN 10270-2 FDC
+  use: Larger general-purpose springs. Takes a set less readily than hard-drawn.
+  E: 196500
+  G: 77200
+  torsion_static: 0.50
+  bending_static: 0.87
+  max_temp_c: 180
+  strength:
+    - { from: 0.5, to: 12.7, A: 1855, m: 0.187 }
+
+- id: chrome-vanadium
+  name: Chrome vanadium
+  standard: ASTM A232, close to EN 10270-2 VDCrV
+  use: Shock and fatigue loading, valve springs, heavier cycling.
+  E: 203400
+  G: 77200
+  torsion_static: 0.50
+  bending_static: 0.87
+  max_temp_c: 220
+  strength:
+    - { from: 0.8, to: 11.1, A: 2005, m: 0.168 }
+
+- id: chrome-silicon
+  name: Chrome silicon
+  standard: ASTM A401, close to EN 10270-2 VDSiCr
+  use: Highest strength in larger sizes; heavy-duty and shock loads.
+  E: 203400
+  G: 77200
+  torsion_static: 0.50
+  bending_static: 0.87
+  max_temp_c: 245
+  strength:
+    - { from: 1.6, to: 9.5, A: 1974, m: 0.108 }
+
+- id: stainless-302
+  name: Stainless steel 302
+  standard: ASTM A313, close to EN 10270-3 1.4310
+  use: Wet, food or outdoor service. Lower strength and lower modulus than carbon steel.
+  E: 193000
+  G: 69000
+  torsion_static: 0.35
+  bending_static: 0.61
+  max_temp_c: 260
+  strength:
+    - { from: 0.3, to: 2.5, A: 1867, m: 0.146 }
+    - { from: 2.5, to: 5.0, A: 2065, m: 0.263 }
+    - { from: 5.0, to: 10.0, A: 2911, m: 0.478 }
+
+- id: phosphor-bronze
+  name: Phosphor bronze
+  standard: ASTM B159
+  use: Electrical contacts and non-magnetic parts. Low strength, low modulus.
+  E: 103400
+  G: 41400
+  torsion_static: 0.35
+  bending_static: 0.61
+  max_temp_c: 90
+  strength:
+    - { from: 0.1, to: 0.6, A: 1000, m: 0.0 }
+    - { from: 0.6, to: 2.0, A: 913, m: 0.028 }
+    - { from: 2.0, to: 7.5, A: 932, m: 0.064 }

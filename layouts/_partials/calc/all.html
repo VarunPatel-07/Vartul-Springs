@@ -1,0 +1,8 @@
+{{- /* Every stock part with its calculated values, in family order. Use partialCached. */ -}}
+{{- $all := slice -}}
+{{- range $fam := slice "compression" "extension" "torsion" "disc" -}}
+  {{- range index hugo.Data.parts $fam -}}
+    {{- $all = $all | append (partial "calc/part.html" (dict "part" . "family" $fam)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $all -}}

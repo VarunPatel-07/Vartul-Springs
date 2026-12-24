@@ -1,0 +1,122 @@
+{{ define "main" }}
+<div class="wrap page-head">
+  <h1>Compression spring calculator</h1>
+  <p class="lede">Enter the spring you have in mind and the length it works at. Every problem gets a plain warning.</p>
+</div>
+
+<div class="wrap calc rule-top" data-calc>
+  <form class="stack" aria-label="Spring dimensions" onsubmit="return false" novalidate>
+    <fieldset class="group">
+      <legend>Wire</legend>
+      <div class="form-grid">
+        <label class="full"><span class="field-label">Material</span>
+          <select name="mat">
+          {{- range hugo.Data.materials }}
+            <option value="{{ .id }}"{{ if eq .id "music" }} selected{{ end }}>{{ .name }}</option>
+          {{- end }}
+          </select>
+        </label>
+        <label><span class="field-label">Wire diameter, d</span>
+          <span class="unit-input"><input type="number" name="d" value="2" min="0.1" max="16" step="0.05" inputmode="decimal" required><span>mm</span></span></label>
+      </div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Coil</legend>
+      <div class="form-grid">
+        <label><span class="field-label">Outside diameter</span>
+          <span class="unit-input"><input type="number" name="od" value="16" min="0.5" step="0.1" inputmode="decimal" required><span>mm</span></span></label>
+        <label><span class="field-label">Free length</span>
+          <span class="unit-input"><input type="number" name="L0" value="50" min="1" step="0.5" inputmode="decimal" required><span>mm</span></span></label>
+        <label><span class="field-label">Total coils</span>
+          <input type="number" name="Nt" value="9" min="2" step="0.25" inputmode="decimal" required></label>
+        <label><span class="field-label">Ends</span>
+          <select name="ends">
+            <option value="sg" selected>Closed and ground</option>
+            <option value="s">Closed, not ground</option>
+            <option value="pg">Open and ground</option>
+            <option value="p">Open</option>
+          </select></label>
+      </div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>How it works</legend>
+      <div class="form-grid">
+        <label><span class="field-label">Working length</span>
+          <span class="unit-input"><input type="number" name="L1" value="35" min="0" step="0.5" inputmode="decimal" required><span>mm</span></span>
+          <span class="hint">The length when it carries the working load.</span></label>
+        <label><span class="field-label">How the ends sit</span>
+          <select name="alpha">
+            <option value="0.5" selected>Both on flat, parallel plates</option>
+            <option value="0.707">One flat, one free to tilt</option>
+            <option value="1">Both free to tilt</option>
+            <option value="2">One clamped, one free</option>
+          </select>
+          <span class="hint">Sets the buckling check.</span></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="calc__out" aria-live="polite" aria-atomic="false">
+    <noscript><div class="notice"><strong>The calculator needs JavaScript.</strong> The formulas are listed below the calculator so you can work it by hand.</div></noscript>
+    <div class="verdict" data-verdict>
+      <p class="small">At the working length</p>
+      <p class="num"><span data-o="F">0</span> N</p>
+      <p data-o="summary">Enter the spring to see the result.</p>
+    </div>
+    <ul class="warnings" data-warnings aria-label="Warnings"></ul>
+    <div class="calc__visual">
+      <div class="calc__spring" aria-hidden="true">
+        <svg class="part-svg steel" data-free viewBox="0 0 10 10"><g fill="none" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+        <svg class="part-svg" data-work viewBox="0 0 10 10" style="margin-left:12px"><g fill="none" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+      </div>
+      <div><svg class="chart" data-chart viewBox="0 0 440 320" role="img" aria-label="Force against travel for this spring"></svg></div>
+    </div>
+    <div class="table-wrap">
+    <table class="data data--specs">
+      <caption class="visually-hidden">Calculated values</caption>
+      <tbody>
+        <tr><th scope="row">Rate, k</th><td><span data-o="k"></span> N/mm</td></tr>
+        <tr><th scope="row">Travel to working length</th><td><span data-o="x"></span> mm</td></tr>
+        <tr><th scope="row">Shear stress at working load</th><td><span data-o="tau"></span> MPa</td></tr>
+        <tr><th scope="row">Allowed for this wire</th><td><span data-o="tauA"></span> MPa</td></tr>
+        <tr><th scope="row">Solid length</th><td><span data-o="Ls"></span> mm</td></tr>
+        <tr><th scope="row">Load and stress at solid</th><td><span data-o="Fs"></span> N, <span data-o="taus"></span> MPa</td></tr>
+        <tr><th scope="row">Active coils</th><td data-o="Na"></td></tr>
+        <tr><th scope="row">Spring index, D/d</th><td data-o="C"></td></tr>
+        <tr><th scope="row">Wire strength, Sut</th><td><span data-o="sut"></span> MPa</td></tr>
+        <tr><th scope="row">Buckles at</th><td data-o="ycr"></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="display:flex; flex-wrap:wrap; gap:12px">
+      <a class="btn" href="{{ "/enquiry/" | relURL }}" data-enquire>Send these numbers with an enquiry</a>
+    </p>
+    <p class="small muted">For first sizing only, not for production sign-off. Static load, set not removed. Fatigue, end-coil effects and tolerances are not included; we check them before we quote.</p>
+  </div>
+</div>
+
+<section class="wrap section--tight rule-top" aria-labelledby="formulas-h">
+  <div class="split">
+    <div>
+      <h2 id="formulas-h">The formulas</h2>
+      <p style="margin-top:16px">From Budynas and Nisbett, <cite>Shigley's Mechanical Engineering Design</cite>, chapter 10. Material constants are on the <a href="{{ "/materials/" | relURL }}">materials page</a>.</p>
+    </div>
+    <ol class="workings prose">
+      <li>Mean diameter <span class="mono">D = OD − d</span>, spring index <span class="mono">C = D / d</span>.</li>
+      <li>Active coils and solid length by end type: closed and ground <span class="mono">Na = Nt − 2, Ls = d Nt</span>; closed <span class="mono">Na = Nt − 2, Ls = d (Nt + 1)</span>; open and ground <span class="mono">Na = Nt − 1, Ls = d Nt</span>; open <span class="mono">Na = Nt, Ls = d (Nt + 1)</span>.</li>
+      <li>Rate <span class="mono">k = G d⁴ / (8 D³ Na)</span>.</li>
+      <li>Load <span class="mono">F = k (L0 − L)</span>.</li>
+      <li>Shear stress <span class="mono">τ = Kw · 8 F D / (π d³)</span>, Wahl factor <span class="mono">Kw = (4C − 1)/(4C − 4) + 0.615/C</span>.</li>
+      <li>Wire strength <span class="mono">Sut = A / d^m</span>. Allowed in static use, set not removed: 45% of Sut for music and hard-drawn wire, 50% for oil-tempered and alloy steels, 35% for stainless and bronze.</li>
+      <li>Buckling, steel springs: stable at any travel if <span class="mono">L0 &lt; 2.63 D / α</span>. Otherwise the critical travel is <span class="mono">y = L0 C1 [1 − √(1 − C2 / λ²)]</span>, with <span class="mono">λ = α L0 / D</span>, <span class="mono">C1 = E / (2(E − G))</span> and <span class="mono">C2 = 2π²(E − G) / (2G + E)</span>.</li>
+    </ol>
+  </div>
+</section>
+<script type="application/json" id="materials-data">{{ hugo.Data.materials | jsonify | safeJS }}</script>
+<script type="application/json" id="bands-data">{{ hugo.Data.load_bands | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "scripts" }}
+{{- $js := resources.Get "js/calculator.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

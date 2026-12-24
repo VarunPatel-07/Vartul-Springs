@@ -1,0 +1,20 @@
+<footer class="site-foot">
+  <div class="wrap site-foot__in">
+    <div class="site-foot__main">
+      <p class="site-foot__name">Vartul Springs</p>
+      <p>Compression, extension, torsion and disc springs.<br>{{ site.Params.city }}.</p>
+      <p><a href="mailto:{{ site.Params.email }}">{{ site.Params.email }}</a></p>
+    </div>
+    <nav class="site-foot__nav" aria-label="Footer">
+      <ul>
+      {{- range site.Menus.main }}
+        <li><a href="{{ .URL }}">{{ .Name }}</a></li>
+      {{- end }}
+      </ul>
+    </nav>
+    <div class="site-foot__small">
+      <p>Every number on this site is calculated from the part's dimensions with published formulas and material data. Use them for first sizing, not for production sign-off: we confirm every design on drawing before we make it.</p>
+      <p>Type: Anybody and Schibsted Grotesk, both under the SIL Open Font License.</p>
+    </div>
+  </div>
+</footer>

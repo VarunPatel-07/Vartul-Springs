@@ -1,0 +1,72 @@
+{{ define "main" }}
+{{- $all := partialCached "calc/all.html" "all" -}}
+{{- $c := index (where $all "id" .Params.part_id) 0 -}}
+{{- $fam := index (where hugo.Data.families "id" $c.family) 0 -}}
+{{- $enq := printf "%s?part=%s&type=%s" ("/enquiry/" | relURL) $c.id $c.family -}}
+
+<div class="wrap page-head" style="padding-bottom: 24px">
+  <p class="small"><a href="{{ "/stock/" | relURL }}">Stock springs</a> / <a href="{{ $fam.url | relURL }}">{{ $fam.name }}</a></p>
+  <h1 style="margin-top:12px">{{ $c.id }}</h1>
+  <p class="lede">{{ strings.FirstUpper $c.family }} spring in {{ $c.material_text }}, {{ $c.size }} ({{ $c.size_key }}).</p>
+</div>
+
+<div class="field band-{{ $c.band.id }} band-strip">
+  <div class="wrap band-strip__in">
+    <p class="num">{{ lang.FormatNumber 0 $c.load }} N</p>
+    <p><strong>{{ $c.band.name }} load, {{ $c.band.colour }}.</strong>
+    Safe working load{{ if eq $c.family "torsion" }} at {{ $c.r }} mm from the coil centre ({{ lang.FormatNumber 2 (div $c.M_safe 1000.0) }} N·m){{ end }},
+    reached at {{ lang.FormatNumber 1 $c.movement }} {{ $c.movement_unit }} of {{ index (dict "compression" "travel" "extension" "extension" "torsion" "rotation" "disc" "deflection") $c.family }}.</p>
+  </div>
+</div>
+
+<div class="wrap part-hero">
+  <figure class="part-hero__fig">
+    {{ partial "draw/dimensioned.html" (dict "c" $c "maxw" 560 "maxh" 480) }}
+  </figure>
+  <div>
+    {{ partial "specs.html" $c }}
+    <p style="margin-top:24px; display:flex; flex-wrap:wrap; gap:12px">
+      <a class="btn" href="{{ $enq }}">Enquire about {{ $c.id }}</a>
+      {{ if eq $c.family "compression" }}<a class="btn btn--line" href="{{ "/calculator/" | relURL }}?d={{ $c.d }}&od={{ $c.od }}&L0={{ $c.L0 }}&Nt={{ $c.Nt }}&mat={{ $c.mat.id }}">Open in the calculator</a>{{ end }}
+    </p>
+    {{ with .Content }}<div class="prose" style="margin-top:24px">{{ . }}</div>{{ end }}
+  </div>
+</div>
+
+<section class="wrap section--tight rule-top" aria-labelledby="curve-h">
+  <div class="split split--wide-left">
+    <div>
+      <h2 id="curve-h">{{ if eq $c.family "torsion" }}Torque against angle{{ else }}Force against {{ index (dict "compression" "travel" "extension" "extension" "disc" "deflection") $c.family }}{{ end }}</h2>
+      <div style="margin-top:24px">{{ partial "chart/curve.html" (dict "c" $c "id" "curve") }}</div>
+    </div>
+    <div>
+      {{ partial "chart/points.html" $c }}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section--tight rule-top" aria-labelledby="work-h">
+  <div class="split">
+    <div>
+      <h2 id="work-h">How we got these numbers</h2>
+      <p style="margin-top:16px">The same formulas run when the site is built. Check any step on a calculator. These numbers are for first sizing; we confirm every order on a drawing.</p>
+    </div>
+    {{ partial "workings.html" $c }}
+  </div>
+</section>
+
+{{- $same := where $all "family" $c.family }}
+<section class="wrap section--tight rule-top" aria-labelledby="more-h">
+  <h2 id="more-h">Other {{ lower $fam.name }}</h2>
+  <div class="shelf" style="margin-top:28px">
+    <div class="shelf__row">
+    {{- range $same }}{{ if ne .id $c.id }}
+      <a class="shelf__item" href="{{ partial "part-link.html" .id }}" aria-label="{{ .id }}, {{ .size }}, safe load {{ lang.FormatNumber 0 .load }} N">
+        <span class="shelf__plank">{{ partial "draw/part.html" (dict "c" . "px" 1.6) }}</span>
+        <span class="shelf__label">{{ .id }} · {{ lang.FormatNumber 0 .load }} N</span>
+      </a>
+    {{- end }}{{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

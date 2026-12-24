@@ -1,0 +1,3 @@
+{{- /* URL of a part page. Context: part id. */ -}}
+{{- $u := printf "/stock/%s/" (lower .) | relURL -}}
+{{- return $u -}}

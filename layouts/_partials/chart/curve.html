@@ -1,0 +1,88 @@
+{{- /* Force (or torque) against movement for one part. The curve is calculated here,
+  at build time, from the part's own formula. The four shapes differ because the physics does:
+    compression  straight line from zero to solid
+    extension    straight line that starts at the initial tension
+    torsion      torque against angle, straight
+    disc         Almen-László curve that flattens towards flat
+  Context dict: "c" (calculated part) "id" (unique id for the svg) "live" (bool: add a marker for JS).
+  The svg carries data-* so JS can place the marker with the same formula. */ -}}
+{{- $c := .c }}{{ $f := $c.family -}}
+{{- $W := 640.0 }}{{ $H := 380.0 }}{{ $ml := 74.0 }}{{ $mr := 24.0 }}{{ $mt := 22.0 }}{{ $mb := 58.0 -}}
+{{- $pw := sub $W $ml $mr }}{{ $ph := sub $H $mt $mb -}}
+{{- $pts := slice }}{{ $xmax := 1.0 }}{{ $ymax := 1.0 -}}
+{{- $xlabel := "" }}{{ $ylabel := "" }}{{ $yscale := 1.0 -}}
+{{- $marks := slice -}}
+{{- if eq $f "compression" -}}
+  {{- $xmax = $c.x_solid }}{{ $ymax = $c.F_solid -}}
+  {{- $pts = slice (dict "x" 0.0 "y" 0.0) (dict "x" $c.x_solid "y" $c.F_solid) -}}
+  {{- $marks = slice (dict "x" $c.x_safe "y" $c.load "label" "Safe load") (dict "x" $c.x_solid "y" $c.F_solid "label" "Solid") -}}
+  {{- $xlabel = "Travel, mm" }}{{ $ylabel = "Force, N" -}}
+{{- else if eq $f "extension" -}}
+  {{- $xmax = mul $c.x_safe 1.2 }}{{ $ymax = add $c.Fi (mul $c.k $xmax) -}}
+  {{- $pts = slice (dict "x" 0.0 "y" $c.Fi) (dict "x" $xmax "y" $ymax) -}}
+  {{- $marks = slice (dict "x" 0.0 "y" $c.Fi "label" "Initial tension" "pos" "below") (dict "x" $c.x_safe "y" $c.load "label" "Safe load") -}}
+  {{- $xlabel = "Extension, mm" }}{{ $ylabel = "Force, N" -}}
+{{- else if eq $f "torsion" -}}
+  {{- $yscale = 0.001 -}}
+  {{- $xmax = mul $c.theta_safe 1.2 }}{{ $ymax = mul $c.k_deg $xmax $yscale -}}
+  {{- $pts = slice (dict "x" 0.0 "y" 0.0) (dict "x" $xmax "y" $ymax) -}}
+  {{- $marks = slice (dict "x" $c.theta_safe "y" (mul $c.M_safe $yscale) "label" "Safe torque") -}}
+  {{- $xlabel = "Angle, degrees" }}{{ $ylabel = "Torque, N·m" -}}
+{{- else if eq $f "disc" -}}
+  {{- $xmax = $c.h0 -}}
+  {{- range $i := seq 0 40 -}}
+    {{- $s := mul $c.h0 (div (float $i) 40.0) }}{{ $st := div $s $c.t -}}
+    {{- $F := mul $c.cF $st (add (mul (sub $c.ht $st) (sub $c.ht (div $st 2.0))) 1.0) -}}
+    {{- $pts = $pts | append (dict "x" $s "y" $F) -}}
+  {{- end -}}
+  {{- $ymax = $c.F_flat -}}
+  {{- $marks = slice (dict "x" $c.s_safe "y" $c.load "label" "75% of travel") (dict "x" $c.h0 "y" $c.F_flat "label" "Flat") -}}
+  {{- $xlabel = "Deflection, mm" }}{{ $ylabel = "Force, N" -}}
+{{- end -}}
+{{- $xt := partial "chart/ticks.html" $xmax }}{{ $yt := partial "chart/ticks.html" $ymax -}}
+{{- $sx := div $pw $xt.max }}{{ $sy := div $ph $yt.max -}}
+{{- $poly := "" -}}
+{{- range $pts }}{{ $poly = printf "%s%.1f,%.1f " $poly (add $ml (mul .x $sx)) (sub (add $mt $ph) (mul .y $sy)) }}{{ end -}}
+<svg class="chart" id="{{ .id }}" viewBox="0 0 {{ $W }} {{ $H }}" role="img"
+  aria-label="{{ $ylabel }} against {{ lower $xlabel }} for {{ $c.id }}"
+  data-family="{{ $f }}" data-ml="{{ $ml }}" data-mt="{{ $mt }}" data-pw="{{ $pw }}" data-ph="{{ $ph }}"
+  data-xmax="{{ $xt.max }}" data-ymax="{{ $yt.max }}" data-yscale="{{ $yscale }}">
+  <g class="chart__grid">
+  {{- range $yt.ticks }}
+    {{- $y := sub (add $mt $ph) (mul . $sy) }}
+    <line x1="{{ $ml }}" x2="{{ add $ml $pw }}" y1="{{ printf "%.1f" $y }}" y2="{{ printf "%.1f" $y }}"/>
+  {{- end }}
+  </g>
+  <g class="chart__axis">
+    <line x1="{{ $ml }}" x2="{{ $ml }}" y1="{{ $mt }}" y2="{{ add $mt $ph }}"/>
+    <line x1="{{ $ml }}" x2="{{ add $ml $pw }}" y1="{{ add $mt $ph }}" y2="{{ add $mt $ph }}"/>
+  </g>
+  <g class="chart__labels">
+  {{- range $yt.ticks }}
+    <text x="{{ sub $ml 10 }}" y="{{ printf "%.1f" (add (sub (add $mt $ph) (mul . $sy)) 5) }}" text-anchor="end">{{ lang.FormatNumber (cond (lt $yt.step 1.0) 1 0) . }}</text>
+  {{- end }}
+  {{- range $xt.ticks }}
+    <text x="{{ printf "%.1f" (add $ml (mul . $sx)) }}" y="{{ add $mt $ph 24 }}" text-anchor="middle">{{ lang.FormatNumber (cond (lt $xt.step 1.0) (cond (lt $xt.step 0.1) 2 1) 0) . }}</text>
+  {{- end }}
+    <text class="chart__title" x="{{ add $ml $pw }}" y="{{ sub $H 6 }}" text-anchor="end">{{ $xlabel }}</text>
+    <text class="chart__title" x="{{ $ml }}" y="{{ sub $mt 8 }}" text-anchor="start" transform="translate(0 0)">{{ $ylabel }}</text>
+  </g>
+  <polyline class="chart__line" points="{{ $poly }}"/>
+  {{- range $marks }}
+    {{- $mx := add $ml (mul .x $sx) }}{{ $my := sub (add $mt $ph) (mul .y $sy) }}
+  <g class="chart__mark">
+    <circle cx="{{ printf "%.1f" $mx }}" cy="{{ printf "%.1f" $my }}" r="5"/>
+    {{- if eq .pos "below" }}
+    <text x="{{ printf "%.1f" (add $mx 12) }}" y="{{ printf "%.1f" (add $my 24) }}" text-anchor="start">{{ .label }}</text>
+    {{- else }}
+    <text x="{{ printf "%.1f" (sub $mx 10) }}" y="{{ printf "%.1f" (sub $my 12) }}" text-anchor="end">{{ .label }}</text>
+    {{- end }}
+  </g>
+  {{- end }}
+  {{- if .live }}
+  <g class="chart__live" aria-hidden="true">
+    <line class="chart__cross" x1="{{ $ml }}" x2="{{ $ml }}" y1="{{ $mt }}" y2="{{ add $mt $ph }}"/>
+    <circle class="chart__dot" cx="{{ $ml }}" cy="{{ add $mt $ph }}" r="8"/>
+  </g>
+  {{- end }}
+</svg>

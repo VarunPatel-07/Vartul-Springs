@@ -1,0 +1,15 @@
+{{- /* Content adapter: one page per stock part, from data/parts/*.yaml.
+  Nobody edits HTML to add a part: add it to the YAML file and rebuild. */ -}}
+{{- $names := dict "compression" "compression spring" "extension" "extension spring" "torsion" "torsion spring" "disc" "disc spring" -}}
+{{- range $fam := slice "compression" "extension" "torsion" "disc" -}}
+  {{- range index hugo.Data.parts $fam -}}
+    {{- $page := dict
+      "path" (lower .id)
+      "title" (printf "%s %s" .id (index $names $fam))
+      "kind" "page"
+      "params" (dict "part_id" .id "family" $fam)
+      "content" (dict "mediaType" "text/markdown" "value" (.note | default ""))
+    -}}
+    {{- $.AddPage $page -}}
+  {{- end -}}
+{{- end -}}
